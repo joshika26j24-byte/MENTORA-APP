@@ -5,6 +5,7 @@ import '../models/tutor_selection.dart';
 import '../routes/app_routes.dart';
 import '../services/external_url_launcher.dart';
 import '../services/mentora_service.dart';
+import '../utils/responsive.dart';
 import '../widgets/animated_fade_slide.dart';
 import '../widgets/delete_tutor_dialog.dart';
 import '../widgets/empty_state_view.dart';
@@ -134,10 +135,11 @@ class MyRecordsScreen extends StatelessWidget {
     final selections = activeService?.savedSelections ?? const <TutorSelection>[];
     final records = activeService?.records ?? const <LearningRecord>[];
 
-    return ListView(
-      key: const PageStorageKey<String>('my_records_screen'),
-      padding: const EdgeInsets.all(16),
-      children: [
+    return ResponsiveContent(
+      child: ListView(
+        key: const PageStorageKey<String>('my_records_screen'),
+        padding: ResponsiveLayout.pagePadding(context),
+        children: [
         AnimatedFadeSlide(
           index: 0,
           child: SectionHeader(
@@ -251,6 +253,7 @@ class MyRecordsScreen extends StatelessWidget {
             const SizedBox(height: 10),
           ],
       ],
+      ),
     );
   }
 

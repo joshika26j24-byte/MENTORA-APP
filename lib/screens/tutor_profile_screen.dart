@@ -7,6 +7,7 @@ import '../routes/app_routes.dart';
 import '../services/external_url_launcher.dart';
 import '../services/mentora_service.dart';
 import '../utils/form_validators.dart';
+import '../utils/responsive.dart';
 import '../widgets/animated_fade_slide.dart';
 import '../widgets/delete_tutor_dialog.dart';
 import '../widgets/empty_state_view.dart';
@@ -193,11 +194,11 @@ class _TutorProfileScreenState extends State<TutorProfileScreen> {
     final colors = theme.colorScheme;
 
     return MentoraCard(
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.center,
-        children: [
-          CircleAvatar(
-            radius: 30,
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          final isCompact = constraints.maxWidth < 290;
+          final avatar = CircleAvatar(
+            radius: isCompact ? 24 : 30,
             backgroundColor: colors.primaryContainer,
             foregroundColor: colors.onPrimaryContainer,
             child: Text(
@@ -206,67 +207,84 @@ class _TutorProfileScreenState extends State<TutorProfileScreen> {
                 color: colors.onPrimaryContainer,
               ),
             ),
-          ),
-          const SizedBox(width: 16),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(tutor.name, style: theme.textTheme.headlineSmall),
-                const SizedBox(height: 6),
-                Wrap(
-                  spacing: 8,
-                  runSpacing: 6,
-                  children: [
+          );
+          final infoColumn = Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(tutor.name, style: theme.textTheme.headlineSmall),
+              const SizedBox(height: 6),
+              Wrap(
+                spacing: 8,
+                runSpacing: 6,
+                children: [
+                  Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 10,
+                      vertical: 4,
+                    ),
+                    decoration: BoxDecoration(
+                      color: colors.secondaryContainer,
+                      borderRadius: BorderRadius.circular(16),
+                    ),
+                    child: Text(
+                      tutor.subject,
+                      style: theme.textTheme.labelMedium?.copyWith(
+                        color: colors.onSecondaryContainer,
+                      ),
+                    ),
+                  ),
+                  if (tutor.experienceYears > 0)
                     Container(
                       padding: const EdgeInsets.symmetric(
                         horizontal: 10,
                         vertical: 4,
                       ),
                       decoration: BoxDecoration(
-                        color: colors.secondaryContainer,
+                        color: colors.surfaceContainerHighest,
                         borderRadius: BorderRadius.circular(16),
                       ),
                       child: Text(
-                        tutor.subject,
-                        style: theme.textTheme.labelMedium?.copyWith(
-                          color: colors.onSecondaryContainer,
-                        ),
+                        '${tutor.experienceYears} yrs experience',
+                        style: theme.textTheme.labelMedium,
                       ),
                     ),
-                    if (tutor.experienceYears > 0)
-                      Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 10,
-                          vertical: 4,
-                        ),
-                        decoration: BoxDecoration(
-                          color: colors.surfaceContainerHighest,
-                          borderRadius: BorderRadius.circular(16),
-                        ),
-                        child: Text(
-                          '${tutor.experienceYears} yrs experience',
-                          style: theme.textTheme.labelMedium,
-                        ),
-                      ),
-                  ],
+                ],
+              ),
+              const SizedBox(height: 6),
+              Text(
+                tutor.isAvailable
+                    ? 'Available for mentoring'
+                    : 'Currently unavailable',
+                style: theme.textTheme.bodySmall?.copyWith(
+                  color: tutor.isAvailable
+                      ? colors.secondary
+                      : colors.onSurfaceVariant,
+                  fontWeight: FontWeight.w600,
                 ),
-                const SizedBox(height: 6),
-                Text(
-                  tutor.isAvailable
-                      ? 'Available for mentoring'
-                      : 'Currently unavailable',
-                  style: theme.textTheme.bodySmall?.copyWith(
-                    color: tutor.isAvailable
-                        ? colors.secondary
-                        : colors.onSurfaceVariant,
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
+              ),
+            ],
+          );
+
+          if (isCompact) {
+            return Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                avatar,
+                const SizedBox(height: 12),
+                infoColumn,
               ],
-            ),
-          ),
-        ],
+            );
+          }
+
+          return Row(
+            crossAxisAlignment: CrossAxisAlignment.center,
+            children: [
+              avatar,
+              const SizedBox(width: 16),
+              Expanded(child: infoColumn),
+            ],
+          );
+        },
       ),
     );
   }
@@ -379,25 +397,42 @@ class _TutorProfileScreenState extends State<TutorProfileScreen> {
                       ),
                       const SizedBox(height: 10),
                     ],
-                    Row(
-                      children: [
-                        Expanded(
-                          child: OutlinedButton.icon(
-                            onPressed: hasAnyText ? _deleteVideoUrl : null,
-                            icon: const Icon(Icons.delete_outline_rounded),
-                            label: const Text('Delete URL'),
-                          ),
-                        ),
-                        const SizedBox(width: 10),
-                        Expanded(
-                          child: FilledButton.tonalIcon(
-                            onPressed:
-                                hasValidUrl ? _openVideoExternally : null,
-                            icon: const Icon(Icons.open_in_new_rounded),
-                            label: const Text('Open External'),
-                          ),
-                        ),
-                      ],
+                    LayoutBuilder(
+                      builder: (context, constraints) {
+                        final stackButtons =
+                            constraints.maxWidth < 300 ||
+                            MediaQuery.textScalerOf(context).scale(1) >= 1.25;
+                        final deleteButton = OutlinedButton.icon(
+                          onPressed: hasAnyText ? _deleteVideoUrl : null,
+                          icon: const Icon(Icons.delete_outline_rounded),
+                          label: const Text('Delete URL'),
+                        );
+                        final openButton = FilledButton.tonalIcon(
+                          onPressed:
+                              hasValidUrl ? _openVideoExternally : null,
+                          icon: const Icon(Icons.open_in_new_rounded),
+                          label: const Text('Open External'),
+                        );
+
+                        if (stackButtons) {
+                          return Column(
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: [
+                              deleteButton,
+                              const SizedBox(height: 8),
+                              openButton,
+                            ],
+                          );
+                        }
+
+                        return Row(
+                          children: [
+                            Expanded(child: deleteButton),
+                            const SizedBox(width: 10),
+                            Expanded(child: openButton),
+                          ],
+                        );
+                      },
                     ),
                   ],
                 );
@@ -452,32 +487,52 @@ class _TutorProfileScreenState extends State<TutorProfileScreen> {
             ),
           ],
           const SizedBox(height: 14),
-          Row(
-            children: [
-              Expanded(
-                child: FilledButton.tonalIcon(
-                  onPressed: widget.service != null
-                      ? () => _saveSelection(tutor, selection)
-                      : null,
-                  icon: Icon(
-                    isSelected
-                        ? Icons.edit_note_rounded
-                        : Icons.bookmark_add_outlined,
-                  ),
-                  label: Text(
-                    isSelected ? 'Edit Selection Note' : 'Save Selection',
-                  ),
+          LayoutBuilder(
+            builder: (context, constraints) {
+              final stackButtons =
+                  isSelected &&
+                  (constraints.maxWidth < 300 ||
+                      MediaQuery.textScalerOf(context).scale(1) >= 1.25);
+              final primaryBtn = FilledButton.tonalIcon(
+                onPressed: widget.service != null
+                    ? () => _saveSelection(tutor, selection)
+                    : null,
+                icon: Icon(
+                  isSelected
+                      ? Icons.edit_note_rounded
+                      : Icons.bookmark_add_outlined,
                 ),
-              ),
-              if (isSelected) ...[
-                const SizedBox(width: 10),
-                OutlinedButton.icon(
-                  onPressed: () => _removeSelection(tutor),
-                  icon: const Icon(Icons.bookmark_remove_outlined),
-                  label: const Text('Remove'),
+                label: Text(
+                  isSelected ? 'Edit Selection Note' : 'Save Selection',
                 ),
-              ],
-            ],
+              );
+              final removeBtn = OutlinedButton.icon(
+                onPressed: () => _removeSelection(tutor),
+                icon: const Icon(Icons.bookmark_remove_outlined),
+                label: const Text('Remove'),
+              );
+
+              if (stackButtons) {
+                return Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    primaryBtn,
+                    const SizedBox(height: 8),
+                    removeBtn,
+                  ],
+                );
+              }
+
+              return Row(
+                children: [
+                  Expanded(child: primaryBtn),
+                  if (isSelected) ...[
+                    const SizedBox(width: 10),
+                    removeBtn,
+                  ],
+                ],
+              );
+            },
           ),
         ],
       ),
@@ -485,17 +540,23 @@ class _TutorProfileScreenState extends State<TutorProfileScreen> {
   }
 
   Widget _buildProfileBody(BuildContext context, Tutor tutor) {
-    return ListView(
-      padding: const EdgeInsets.all(16),
-      children: [
-        AnimatedFadeSlide(index: 0, child: _buildHeaderCard(context, tutor)),
-        const SizedBox(height: 14),
-        AnimatedFadeSlide(index: 1, child: _buildDetailsCard(context, tutor)),
-        const SizedBox(height: 14),
-        AnimatedFadeSlide(index: 2, child: _buildSelectionCard(context, tutor)),
-        const SizedBox(height: 14),
-        AnimatedFadeSlide(index: 3, child: _buildVideoCard(context)),
-      ],
+    return ResponsiveContent(
+      child: ListView(
+        keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+        padding: ResponsiveLayout.pagePadding(context),
+        children: [
+          AnimatedFadeSlide(index: 0, child: _buildHeaderCard(context, tutor)),
+          const SizedBox(height: 14),
+          AnimatedFadeSlide(index: 1, child: _buildDetailsCard(context, tutor)),
+          const SizedBox(height: 14),
+          AnimatedFadeSlide(
+            index: 2,
+            child: _buildSelectionCard(context, tutor),
+          ),
+          const SizedBox(height: 14),
+          AnimatedFadeSlide(index: 3, child: _buildVideoCard(context)),
+        ],
+      ),
     );
   }
 

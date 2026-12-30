@@ -96,38 +96,44 @@ class _SplashScreenState extends State<SplashScreen>
         ),
         child: SafeArea(
           child: Center(
-            child: FadeTransition(
-              opacity: _fadeAnimation,
-              child: ScaleTransition(
-                scale: _scaleAnimation,
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    const MentoraLogo(size: 88),
-                    const SizedBox(height: 24),
-                    Text(
-                      'MENTORA',
-                      style: theme.textTheme.displaySmall?.copyWith(
-                        letterSpacing: 2.2,
-                        color: colors.primary,
+            child: SingleChildScrollView(
+              padding: const EdgeInsets.all(24),
+              child: FadeTransition(
+                opacity: _fadeAnimation,
+                child: ScaleTransition(
+                  scale: _scaleAnimation,
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      MentoraLogo(
+                        size: MediaQuery.sizeOf(context).height < 500 ? 68 : 88,
                       ),
-                    ),
-                    const SizedBox(height: 8),
-                    Text(
-                      'Personal Tutoring & Study Hub',
-                      style: theme.textTheme.bodyMedium?.copyWith(
-                        color: colors.onSurfaceVariant,
+                      const SizedBox(height: 20),
+                      Text(
+                        'MENTORA',
+                        style: theme.textTheme.displaySmall?.copyWith(
+                          letterSpacing: 2.2,
+                          color: colors.primary,
+                        ),
                       ),
-                    ),
-                    const SizedBox(height: 32),
-                    SizedBox(
-                      width: 120,
-                      child: LinearProgressIndicator(
-                        borderRadius: BorderRadius.circular(8),
-                        minHeight: 4,
+                      const SizedBox(height: 8),
+                      Text(
+                        'Personal Tutoring & Study Hub',
+                        textAlign: TextAlign.center,
+                        style: theme.textTheme.bodyMedium?.copyWith(
+                          color: colors.onSurfaceVariant,
+                        ),
                       ),
-                    ),
-                  ],
+                      const SizedBox(height: 28),
+                      SizedBox(
+                        width: 120,
+                        child: LinearProgressIndicator(
+                          borderRadius: BorderRadius.circular(8),
+                          minHeight: 4,
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
               ),
             ),

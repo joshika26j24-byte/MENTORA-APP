@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../models/tutor.dart';
 import '../services/mentora_service.dart';
+import '../utils/responsive.dart';
 import '../widgets/animated_fade_slide.dart';
 import '../widgets/section_header.dart';
 import '../widgets/tutor_form.dart';
@@ -39,29 +40,32 @@ class AddTutorScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return ListView(
-      key: const PageStorageKey<String>('add_tutor_screen'),
-      padding: const EdgeInsets.all(16),
-      children: [
-        const AnimatedFadeSlide(
-          index: 0,
-          child: SectionHeader(
-            title: 'Add Tutor',
-            subtitle: 'Create a mentor profile for the Tutor Board',
-            icon: Icons.person_add_outlined,
+    return ResponsiveContent(
+      child: ListView(
+        key: const PageStorageKey<String>('add_tutor_screen'),
+        keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+        padding: ResponsiveLayout.pagePadding(context),
+        children: [
+          const AnimatedFadeSlide(
+            index: 0,
+            child: SectionHeader(
+              title: 'Add Tutor',
+              subtitle: 'Create a mentor profile for the Tutor Board',
+              icon: Icons.person_add_outlined,
+            ),
           ),
-        ),
-        const SizedBox(height: 16),
-        AnimatedFadeSlide(
-          index: 1,
-          child: TutorForm(
-            submitLabel: 'Save Tutor',
-            submitIcon: Icons.person_add_outlined,
-            resetOnSubmit: true,
-            onSubmit: (data) => _handleCreate(context, data),
+          const SizedBox(height: 16),
+          AnimatedFadeSlide(
+            index: 1,
+            child: TutorForm(
+              submitLabel: 'Save Tutor',
+              submitIcon: Icons.person_add_outlined,
+              resetOnSubmit: true,
+              onSubmit: (data) => _handleCreate(context, data),
+            ),
           ),
-        ),
-      ],
+        ],
+      ),
     );
   }
 }

@@ -4,6 +4,7 @@ import '../models/tutor.dart';
 import '../routes/app_routes.dart';
 import '../services/external_url_launcher.dart';
 import '../services/mentora_service.dart';
+import '../utils/responsive.dart';
 import '../widgets/animated_fade_slide.dart';
 import '../widgets/delete_tutor_dialog.dart';
 import '../widgets/empty_state_view.dart';
@@ -130,29 +131,33 @@ class _TutorBoardScreenState extends State<TutorBoardScreen> {
       );
     }
 
+    final horizontal = ResponsiveLayout.horizontalPadding(context);
     final allTutors = activeService?.tutors ?? const <Tutor>[];
     if (allTutors.isEmpty) {
-      return Padding(
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            const SectionHeader(
-              title: 'Tutor Board',
-              subtitle: 'Browse available mentors and subjects',
-              icon: Icons.school_outlined,
-            ),
-            Expanded(
-              child: EmptyStateView(
+      return ResponsiveContent(
+        child: Padding(
+          padding: EdgeInsets.all(horizontal),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              const SectionHeader(
+                title: 'Tutor Board',
+                subtitle: 'Browse available mentors and subjects',
                 icon: Icons.school_outlined,
-                title: 'No tutors listed yet',
-                message: 'Tutors added to Mentora will appear on this board.',
-                actionLabel:
-                    widget.onAddTutor != null ? 'Register Tutor' : null,
-                onAction: widget.onAddTutor,
               ),
-            ),
-          ],
+              Expanded(
+                child: EmptyStateView(
+                  icon: Icons.school_outlined,
+                  title: 'No tutors listed yet',
+                  message:
+                      'Tutors added to Mentora will appear on this board.',
+                  actionLabel:
+                      widget.onAddTutor != null ? 'Register Tutor' : null,
+                  onAction: widget.onAddTutor,
+                ),
+              ),
+            ],
+          ),
         ),
       );
     }
@@ -183,75 +188,84 @@ class _TutorBoardScreenState extends State<TutorBoardScreen> {
       emptyAction = _clearSearch;
     }
 
-    return Column(
-      children: [
-        Padding(
-          padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              SectionHeader(
-                title: 'Tutor Board',
-                subtitle: subtitle,
-                icon: Icons.school_outlined,
+    return ResponsiveContent(
+      child: CustomScrollView(
+        key: const PageStorageKey<String>('tutor_board_screen'),
+        keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+        slivers: [
+          SliverPadding(
+            padding: EdgeInsets.fromLTRB(horizontal, 16, horizontal, 12),
+            sliver: SliverToBoxAdapter(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  SectionHeader(
+                    title: 'Tutor Board',
+                    subtitle: subtitle,
+                    icon: Icons.school_outlined,
+                  ),
+                  const SizedBox(height: 12),
+                  _buildSearchField(context),
+                  const SizedBox(height: 12),
+                  SubjectFilterBar(
+                    subjects: subjects,
+                    selectedSubject: activeSubject,
+                    hasActiveFilters: hasFilters,
+                    onSelected: (subject) =>
+                        setState(() => _selectedSubject = subject),
+                    onClearFilters: _clearAllFilters,
+                  ),
+                ],
               ),
-              const SizedBox(height: 12),
-              _buildSearchField(context),
-              const SizedBox(height: 12),
-              SubjectFilterBar(
-                subjects: subjects,
-                selectedSubject: activeSubject,
-                hasActiveFilters: hasFilters,
-                onSelected: (subject) =>
-                    setState(() => _selectedSubject = subject),
-                onClearFilters: _clearAllFilters,
-              ),
-            ],
+            ),
           ),
-        ),
-        Expanded(
-          child: tutors.isEmpty
-              ? EmptyStateView(
-                  icon: Icons.search_off_rounded,
-                  title: 'No matching tutors',
-                  message:
-                      'No tutors matched the current search or subject filter.',
-                  actionLabel: emptyActionLabel,
-                  onAction: emptyAction,
-                  secondaryActionLabel:
-                      widget.onAddTutor != null ? 'Add Tutor' : null,
-                  onSecondaryAction: widget.onAddTutor,
-                )
-              : ListView.separated(
-                  key: const PageStorageKey<String>('tutor_board_screen'),
-                  padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
-                  itemCount: tutors.length,
-                  separatorBuilder: (context, index) =>
-                      const SizedBox(height: 12),
-                  itemBuilder: (context, index) {
-                    final tutor = tutors[index];
-                    return AnimatedFadeSlide(
-                      index: index,
-                      child: TutorProfileCard(
-                        tutor: tutor,
-                        isSelected: activeService.isTutorSelected(tutor.id),
-                        onTap: () => Navigator.of(context).push(
-                          AppRoutes.smoothRoute<void>(
-                            TutorProfileScreen(
-                              tutor: tutor,
-                              service: activeService,
-                              urlLauncher: widget.urlLauncher,
-                            ),
+          if (tutors.isEmpty)
+            SliverFillRemaining(
+              hasScrollBody: false,
+              child: EmptyStateView(
+                icon: Icons.search_off_rounded,
+                title: 'No matching tutors',
+                message:
+                    'No tutors matched the current search or subject filter.',
+                actionLabel: emptyActionLabel,
+                onAction: emptyAction,
+                secondaryActionLabel:
+                    widget.onAddTutor != null ? 'Add Tutor' : null,
+                onSecondaryAction: widget.onAddTutor,
+              ),
+            )
+          else
+            SliverPadding(
+              padding: EdgeInsets.fromLTRB(horizontal, 0, horizontal, 20),
+              sliver: SliverList.separated(
+                itemCount: tutors.length,
+                separatorBuilder: (context, index) =>
+                    const SizedBox(height: 12),
+                itemBuilder: (context, index) {
+                  final tutor = tutors[index];
+                  return AnimatedFadeSlide(
+                    index: index,
+                    child: TutorProfileCard(
+                      tutor: tutor,
+                      isSelected: activeService.isTutorSelected(tutor.id),
+                      onTap: () => Navigator.of(context).push(
+                        AppRoutes.smoothRoute<void>(
+                          TutorProfileScreen(
+                            tutor: tutor,
+                            service: activeService,
+                            urlLauncher: widget.urlLauncher,
                           ),
                         ),
-                        onToggleSelect: () => _toggleSelection(context, tutor),
-                        onDelete: () => _confirmDelete(context, tutor),
                       ),
-                    );
-                  },
-                ),
-        ),
-      ],
+                      onToggleSelect: () => _toggleSelection(context, tutor),
+                      onDelete: () => _confirmDelete(context, tutor),
+                    ),
+                  );
+                },
+              ),
+            ),
+        ],
+      ),
     );
   }
 

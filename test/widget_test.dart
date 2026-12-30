@@ -37,10 +37,12 @@ Future<void> _pumpAppPastSplash(WidgetTester tester) async {
   await tester.pumpAndSettle();
 }
 
-Finder _boardScrollable() => find.descendant(
+Finder _boardScrollable() => find
+    .descendant(
       of: find.byKey(const PageStorageKey<String>('tutor_board_screen')),
       matching: find.byType(Scrollable),
-    );
+    )
+    .first;
 
 void main() {
   testWidgets('SplashScreen displays branding and transitions smoothly', (
@@ -1180,5 +1182,92 @@ void main() {
     );
     await tester.pumpWidget(fallback);
     expect(find.text('Display Error Recovered'), findsOneWidget);
+  });
+
+  testWidgets('Screens adapt cleanly across narrow, standard, and landscape phone sizes', (
+    WidgetTester tester,
+  ) async {
+    final service = MentoraService();
+    service.saveTutorSelection(
+      service.tutors.first,
+      decisionNote: 'Responsive selection check',
+    );
+    service.addRecord(
+      LearningRecord(
+        id: 'resp-1',
+        type: RecordType.learning,
+        title: 'Responsive Check Session',
+        tutorName: 'Dr. Ananya Rao',
+        subject: 'Mathematics',
+        sessionDate: DateTime(2026, 12, 30),
+        durationMinutes: 45,
+        notes: 'Verified across compact and landscape viewports.',
+      ),
+    );
+
+    final testSizes = <Size>[
+      const Size(320, 568), // Narrow compact phone
+      const Size(412, 915), // Large portrait phone
+      const Size(740, 360), // Landscape phone
+    ];
+
+    for (final size in testSizes) {
+      await tester.binding.setSurfaceSize(size);
+      await tester.pumpWidget(
+        MaterialApp(
+          key: ValueKey<String>('resp-${size.width}-${size.height}'),
+          theme: AppTheme.light,
+          home: MainShell(
+            initialTab: AppTab.home,
+            service: service,
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(find.text('Welcome to MENTORA'), findsOneWidget);
+
+      await tester.tap(
+        find.descendant(
+          of: find.byType(NavigationBar),
+          matching: find.text('Tutor Board'),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(find.byType(TutorBoardScreen), findsOneWidget);
+
+      await tester.tap(
+        find.descendant(
+          of: find.byType(NavigationBar),
+          matching: find.text('Add Tutor'),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(find.byType(AddTutorScreen), findsOneWidget);
+
+      await tester.tap(
+        find.descendant(
+          of: find.byType(NavigationBar),
+          matching: find.text('My Records'),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(find.byType(MyRecordsScreen), findsOneWidget);
+    }
+
+    await tester.binding.setSurfaceSize(const Size(320, 568));
+    await tester.pumpWidget(
+      MaterialApp(
+        key: const ValueKey<String>('resp-profile'),
+        theme: AppTheme.light,
+        home: TutorProfileScreen(
+          tutor: service.tutors.first,
+          service: service,
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.byType(TutorProfileScreen), findsOneWidget);
+
+    await tester.binding.setSurfaceSize(null);
   });
 }

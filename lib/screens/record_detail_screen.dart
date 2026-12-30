@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../models/learning_record.dart';
 import '../routes/app_routes.dart';
 import '../services/mentora_service.dart';
+import '../utils/responsive.dart';
 import '../widgets/animated_fade_slide.dart';
 import '../widgets/delete_tutor_dialog.dart';
 import '../widgets/empty_state_view.dart';
@@ -105,9 +106,10 @@ class _RecordDetailScreenState extends State<RecordDetailScreen> {
             ),
         ],
       ),
-      body: ListView(
-        padding: const EdgeInsets.all(16),
-        children: [
+      body: ResponsiveContent(
+        child: ListView(
+          padding: ResponsiveLayout.pagePadding(context),
+          children: [
           AnimatedFadeSlide(
             index: 0,
             child: MentoraCard(
@@ -204,6 +206,7 @@ class _RecordDetailScreenState extends State<RecordDetailScreen> {
           ),
         ],
       ),
+    ),
     );
   }
 

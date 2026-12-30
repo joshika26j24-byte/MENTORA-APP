@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../models/learning_record.dart';
 import '../services/mentora_service.dart';
 import '../utils/form_validators.dart';
+import '../utils/responsive.dart';
 import '../widgets/animated_fade_slide.dart';
 import '../widgets/mentora_card.dart';
 import '../widgets/section_header.dart';
@@ -135,9 +136,11 @@ class _RecordFormScreenState extends State<RecordFormScreen> {
       appBar: AppBar(
         title: Text(_isEditing ? 'Edit Record' : 'Add Record'),
       ),
-      body: ListView(
-        padding: const EdgeInsets.all(16),
-        children: [
+      body: ResponsiveContent(
+        child: ListView(
+          keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+          padding: ResponsiveLayout.pagePadding(context),
+          children: [
           AnimatedFadeSlide(
             index: 0,
             child: SectionHeader(
@@ -255,31 +258,48 @@ class _RecordFormScreenState extends State<RecordFormScreen> {
                     validator: FormValidators.validateSubject,
                   ),
                   const SizedBox(height: 14),
-                  Row(
-                    children: [
-                      Expanded(
-                        child: OutlinedButton.icon(
-                          onPressed: _pickDate,
-                          icon: const Icon(Icons.calendar_today_outlined),
-                          label: Text(
-                            'Date: ${formatShortDate(_selectedDate)}',
-                          ),
+                  LayoutBuilder(
+                    builder: (context, constraints) {
+                      final stackDateMinutes =
+                          constraints.maxWidth < 330 ||
+                          MediaQuery.textScalerOf(context).scale(1) >= 1.25;
+                      final dateButton = OutlinedButton.icon(
+                        onPressed: _pickDate,
+                        icon: const Icon(Icons.calendar_today_outlined),
+                        label: Text(
+                          'Date: ${formatShortDate(_selectedDate)}',
                         ),
-                      ),
-                      const SizedBox(width: 12),
-                      Expanded(
-                        child: TextFormField(
-                          controller: _durationController,
-                          keyboardType: TextInputType.number,
-                          textInputAction: TextInputAction.next,
-                          decoration: const InputDecoration(
-                            labelText: 'Minutes (optional)',
-                            hintText: '45',
-                          ),
-                          validator: FormValidators.validateOptionalMinutes,
+                      );
+                      final minutesField = TextFormField(
+                        controller: _durationController,
+                        keyboardType: TextInputType.number,
+                        textInputAction: TextInputAction.next,
+                        decoration: const InputDecoration(
+                          labelText: 'Minutes (optional)',
+                          hintText: '45',
                         ),
-                      ),
-                    ],
+                        validator: FormValidators.validateOptionalMinutes,
+                      );
+
+                      if (stackDateMinutes) {
+                        return Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            dateButton,
+                            const SizedBox(height: 12),
+                            minutesField,
+                          ],
+                        );
+                      }
+
+                      return Row(
+                        children: [
+                          Expanded(child: dateButton),
+                          const SizedBox(width: 12),
+                          Expanded(child: minutesField),
+                        ],
+                      );
+                    },
                   ),
                   const SizedBox(height: 14),
                   TextFormField(
@@ -320,6 +340,7 @@ class _RecordFormScreenState extends State<RecordFormScreen> {
         ),
         ],
       ),
+    ),
     );
   }
 }

@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../routes/app_routes.dart';
 import '../services/mentora_service.dart';
+import '../utils/responsive.dart';
 import '../widgets/error_state_view.dart';
 import 'add_tutor_screen.dart';
 import 'home_screen.dart';
@@ -81,9 +82,12 @@ class _MainShellState extends State<MainShell> {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final colors = theme.colorScheme;
+    final screenHeight = MediaQuery.sizeOf(context).height;
+    final isShortLandscape = screenHeight < 480;
 
     return Scaffold(
       appBar: AppBar(
+        toolbarHeight: isShortLandscape ? 48 : kToolbarHeight,
         title: AnimatedSwitcher(
           duration: const Duration(milliseconds: 180),
           child: Text(
@@ -101,47 +105,55 @@ class _MainShellState extends State<MainShell> {
               if (message == null || _service.isLoading) {
                 return const SizedBox.shrink();
               }
-              return Padding(
-                padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
-                child: Material(
-                  color: colors.errorContainer,
-                  borderRadius: BorderRadius.circular(12),
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 12,
-                      vertical: 8,
-                    ),
-                    child: Row(
-                      children: [
-                        Icon(
-                          Icons.error_outline_rounded,
-                          size: 20,
-                          color: colors.onErrorContainer,
-                        ),
-                        const SizedBox(width: 10),
-                        Expanded(
-                          child: Text(
-                            message,
-                            style: theme.textTheme.bodySmall?.copyWith(
+              return ResponsiveContent(
+                child: Padding(
+                  padding: EdgeInsets.fromLTRB(
+                    ResponsiveLayout.horizontalPadding(context),
+                    8,
+                    ResponsiveLayout.horizontalPadding(context),
+                    0,
+                  ),
+                  child: Material(
+                    color: colors.errorContainer,
+                    borderRadius: BorderRadius.circular(12),
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 12,
+                        vertical: 8,
+                      ),
+                      child: Row(
+                        children: [
+                          Icon(
+                            Icons.error_outline_rounded,
+                            size: 20,
+                            color: colors.onErrorContainer,
+                          ),
+                          const SizedBox(width: 10),
+                          Expanded(
+                            child: Text(
+                              message,
+                              style: theme.textTheme.bodySmall?.copyWith(
+                                color: colors.onErrorContainer,
+                              ),
+                            ),
+                          ),
+                          if (_service.storage != null)
+                            TextButton(
+                              onPressed: _service.loadFromStorage,
+                              child: const Text('Retry'),
+                            ),
+                          IconButton(
+                            visualDensity: VisualDensity.compact,
+                            tooltip: 'Dismiss error',
+                            onPressed: _service.clearError,
+                            icon: Icon(
+                              Icons.close_rounded,
+                              size: 18,
                               color: colors.onErrorContainer,
                             ),
                           ),
-                        ),
-                        if (_service.storage != null)
-                          TextButton(
-                            onPressed: _service.loadFromStorage,
-                            child: const Text('Retry'),
-                          ),
-                        IconButton(
-                          tooltip: 'Dismiss error',
-                          onPressed: _service.clearError,
-                          icon: Icon(
-                            Icons.close_rounded,
-                            size: 18,
-                            color: colors.onErrorContainer,
-                          ),
-                        ),
-                      ],
+                        ],
+                      ),
                     ),
                   ),
                 ),
@@ -195,6 +207,7 @@ class _MainShellState extends State<MainShell> {
         children: [
           const Divider(height: 1),
           NavigationBar(
+            height: isShortLandscape ? 62 : 76,
             selectedIndex: _currentTab.index,
             onDestinationSelected: (index) => _selectTab(AppTab.values[index]),
             destinations: AppTab.values
