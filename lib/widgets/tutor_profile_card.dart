@@ -1,0 +1,128 @@
+import 'package:material_ui/material_ui.dart';
+
+import '../models/tutor.dart';
+import 'mentora_card.dart';
+
+/// Displays a summary card for a [Tutor] on the Tutor Board.
+class TutorProfileCard extends StatelessWidget {
+  /// Creates a [TutorProfileCard].
+  const TutorProfileCard({
+    super.key,
+    required this.tutor,
+    this.onTap,
+  });
+
+  /// Tutor data rendered by this card.
+  final Tutor tutor;
+
+  /// Callback invoked when the card is tapped.
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final colors = theme.colorScheme;
+    final hasVideo = tutor.videoUrl.trim().isNotEmpty;
+
+    return MentoraCard(
+      onTap: onTap,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.center,
+            children: [
+              CircleAvatar(
+                radius: 24,
+                backgroundColor: colors.primaryContainer,
+                foregroundColor: colors.onPrimaryContainer,
+                child: Text(
+                  tutor.initials,
+                  style: theme.textTheme.titleMedium?.copyWith(
+                    color: colors.onPrimaryContainer,
+                  ),
+                ),
+              ),
+              const SizedBox(width: 14),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      tutor.name,
+                      style: theme.textTheme.titleMedium,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                    const SizedBox(height: 4),
+                    Wrap(
+                      spacing: 8,
+                      runSpacing: 4,
+                      crossAxisAlignment: WrapCrossAlignment.center,
+                      children: [
+                        Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 10,
+                            vertical: 3,
+                          ),
+                          decoration: BoxDecoration(
+                            color: colors.secondaryContainer,
+                            borderRadius: BorderRadius.circular(16),
+                          ),
+                          child: Text(
+                            tutor.subject,
+                            style: theme.textTheme.labelMedium?.copyWith(
+                              color: colors.onSecondaryContainer,
+                            ),
+                          ),
+                        ),
+                        if (tutor.experienceYears > 0)
+                          Text(
+                            '${tutor.experienceYears} yrs exp',
+                            style: theme.textTheme.bodySmall,
+                          ),
+                      ],
+                    ),
+                  ],
+                ),
+              ),
+              Icon(
+                Icons.chevron_right_rounded,
+                color: colors.onSurfaceVariant,
+              ),
+            ],
+          ),
+          const SizedBox(height: 12),
+          Text(
+            tutor.description,
+            style: theme.textTheme.bodyMedium?.copyWith(
+              color: colors.onSurfaceVariant,
+            ),
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
+          ),
+          const SizedBox(height: 12),
+          Row(
+            children: [
+              Icon(
+                hasVideo
+                    ? Icons.ondemand_video_outlined
+                    : Icons.video_call_outlined,
+                size: 16,
+                color: hasVideo ? colors.primary : colors.onSurfaceVariant,
+              ),
+              const SizedBox(width: 6),
+              Text(
+                hasVideo ? 'Video lesson linked' : 'No video URL yet',
+                style: theme.textTheme.bodySmall?.copyWith(
+                  color: hasVideo ? colors.primary : colors.onSurfaceVariant,
+                  fontWeight: hasVideo ? FontWeight.w600 : FontWeight.w400,
+                ),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+}
