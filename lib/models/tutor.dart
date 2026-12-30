@@ -48,6 +48,34 @@ class Tutor {
     return '${parts.first[0]}${parts.last[0]}'.toUpperCase();
   }
 
+  /// Creates a [Tutor] from a serialized JSON map.
+  factory Tutor.fromJson(Map<String, dynamic> json) {
+    return Tutor(
+      id: json['id'] as String? ?? '',
+      name: json['name'] as String? ?? '',
+      subject: json['subject'] as String? ?? '',
+      description: json['description'] as String? ?? '',
+      videoUrl: json['videoUrl'] as String? ?? '',
+      experienceYears: (json['experienceYears'] as num?)?.toInt() ?? 0,
+      hourlyRate: (json['hourlyRate'] as num?)?.toDouble() ?? 0,
+      isAvailable: json['isAvailable'] as bool? ?? true,
+    );
+  }
+
+  /// Serializes this tutor to a JSON-compatible map.
+  Map<String, dynamic> toJson() {
+    return {
+      'id': id,
+      'name': name,
+      'subject': subject,
+      'description': description,
+      'videoUrl': videoUrl,
+      'experienceYears': experienceYears,
+      'hourlyRate': hourlyRate,
+      'isAvailable': isAvailable,
+    };
+  }
+
   /// Returns a copy of this tutor with the given fields updated.
   Tutor copyWith({
     String? id,
