@@ -48,17 +48,30 @@ class Tutor {
     return '${parts.first[0]}${parts.last[0]}'.toUpperCase();
   }
 
-  /// Creates a [Tutor] from a serialized JSON map.
+  /// Creates a [Tutor] from a serialized JSON map safely.
   factory Tutor.fromJson(Map<String, dynamic> json) {
+    final rawYears = json['experienceYears'];
+    final parsedYears = rawYears is num
+        ? rawYears.toInt()
+        : int.tryParse(rawYears?.toString() ?? '') ?? 0;
+    final rawRate = json['hourlyRate'];
+    final parsedRate = rawRate is num
+        ? rawRate.toDouble()
+        : double.tryParse(rawRate?.toString() ?? '') ?? 0.0;
+    final rawAvailable = json['isAvailable'];
+    final isAvailable = rawAvailable is bool
+        ? rawAvailable
+        : rawAvailable?.toString().toLowerCase() != 'false';
+
     return Tutor(
-      id: json['id'] as String? ?? '',
-      name: json['name'] as String? ?? '',
-      subject: json['subject'] as String? ?? '',
-      description: json['description'] as String? ?? '',
-      videoUrl: json['videoUrl'] as String? ?? '',
-      experienceYears: (json['experienceYears'] as num?)?.toInt() ?? 0,
-      hourlyRate: (json['hourlyRate'] as num?)?.toDouble() ?? 0,
-      isAvailable: json['isAvailable'] as bool? ?? true,
+      id: (json['id']?.toString() ?? '').trim(),
+      name: (json['name']?.toString() ?? '').trim(),
+      subject: (json['subject']?.toString() ?? '').trim(),
+      description: (json['description']?.toString() ?? '').trim(),
+      videoUrl: (json['videoUrl']?.toString() ?? '').trim(),
+      experienceYears: parsedYears < 0 ? 0 : parsedYears,
+      hourlyRate: parsedRate < 0 ? 0 : parsedRate,
+      isAvailable: isAvailable,
     );
   }
 

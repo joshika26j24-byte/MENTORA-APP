@@ -29,11 +29,20 @@ class MentoraStorage {
   }
 
   /// Whether any tutor list has been saved previously.
-  bool get hasSavedTutors => _prefs.containsKey(tutorsKey);
+  bool get hasSavedTutors {
+    try {
+      return _prefs.containsKey(tutorsKey);
+    } catch (_) {
+      return false;
+    }
+  }
 
-  /// Loads persisted tutors, returning an empty list if missing or malformed.
+  /// Loads persisted tutors, skipping malformed entries without crashing.
   List<Tutor> loadTutors() {
-    return readJsonList(tutorsKey).map(Tutor.fromJson).toList();
+    return readJsonList(tutorsKey)
+        .map(Tutor.fromJson)
+        .where((tutor) => tutor.id.isNotEmpty && tutor.name.isNotEmpty)
+        .toList();
   }
 
   /// Persists the provided [tutors] list locally.
@@ -44,9 +53,15 @@ class MentoraStorage {
     );
   }
 
-  /// Loads persisted tutor selections.
+  /// Loads persisted tutor selections, skipping malformed entries.
   List<TutorSelection> loadSelections() {
-    return readJsonList(selectionsKey).map(TutorSelection.fromJson).toList();
+    return readJsonList(selectionsKey)
+        .map(TutorSelection.fromJson)
+        .where(
+          (selection) =>
+              selection.id.isNotEmpty && selection.tutorName.isNotEmpty,
+        )
+        .toList();
   }
 
   /// Persists the provided [selections] list locally.
@@ -57,9 +72,12 @@ class MentoraStorage {
     );
   }
 
-  /// Loads persisted learning and decision records.
+  /// Loads persisted learning and decision records, skipping malformed entries.
   List<LearningRecord> loadRecords() {
-    return readJsonList(recordsKey).map(LearningRecord.fromJson).toList();
+    return readJsonList(recordsKey)
+        .map(LearningRecord.fromJson)
+        .where((record) => record.id.isNotEmpty)
+        .toList();
   }
 
   /// Persists the provided [records] list locally.
@@ -72,10 +90,10 @@ class MentoraStorage {
 
   /// Decodes a stored JSON array under [key], safely returning empty on error.
   List<Map<String, dynamic>> readJsonList(String key) {
-    final raw = _prefs.getString(key);
-    if (raw == null || raw.trim().isEmpty) return const [];
-
     try {
+      final raw = _prefs.getString(key);
+      if (raw == null || raw.trim().isEmpty) return const [];
+
       final decoded = jsonDecode(raw);
       if (decoded is! List) return const [];
       return decoded
@@ -88,7 +106,11 @@ class MentoraStorage {
   }
 
   /// Encodes and stores [items] as a JSON array under [key].
-  Future<void> writeJsonList(String key, List<Map<String, dynamic>> items) {
-    return _prefs.setString(key, jsonEncode(items));
+  Future<void> writeJsonList(String key, List<Map<String, dynamic>> items) async {
+    final encoded = jsonEncode(items);
+    final saved = await _prefs.setString(key, encoded);
+    if (!saved) {
+      throw StateError('Unable to write local storage key $key');
+    }
   }
 }

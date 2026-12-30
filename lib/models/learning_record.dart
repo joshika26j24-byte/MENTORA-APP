@@ -41,19 +41,24 @@ class LearningRecord {
     this.notes = '',
   });
 
-  /// Creates a [LearningRecord] from a serialized JSON map.
+  /// Creates a [LearningRecord] from a serialized JSON map safely.
   factory LearningRecord.fromJson(Map<String, dynamic> json) {
+    final rawMinutes = json['durationMinutes'];
+    final parsedMinutes = rawMinutes is num
+        ? rawMinutes.toInt()
+        : int.tryParse(rawMinutes?.toString() ?? '') ?? 0;
+
     return LearningRecord(
-      id: json['id'] as String? ?? '',
-      type: RecordType.fromName(json['type'] as String?),
-      title: json['title'] as String? ?? '',
-      tutorName: json['tutorName'] as String? ?? '',
-      subject: json['subject'] as String? ?? '',
+      id: (json['id']?.toString() ?? '').trim(),
+      type: RecordType.fromName(json['type']?.toString()),
+      title: (json['title']?.toString() ?? '').trim(),
+      tutorName: (json['tutorName']?.toString() ?? '').trim(),
+      subject: (json['subject']?.toString() ?? '').trim(),
       sessionDate:
-          DateTime.tryParse(json['sessionDate'] as String? ?? '') ??
+          DateTime.tryParse(json['sessionDate']?.toString() ?? '') ??
           DateTime.now(),
-      durationMinutes: (json['durationMinutes'] as num?)?.toInt() ?? 0,
-      notes: json['notes'] as String? ?? '',
+      durationMinutes: parsedMinutes < 0 ? 0 : parsedMinutes,
+      notes: (json['notes']?.toString() ?? '').trim(),
     );
   }
 

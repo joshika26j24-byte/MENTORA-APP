@@ -12,18 +12,18 @@ class TutorSelection {
     required this.selectedAt,
   });
 
-  /// Creates a [TutorSelection] from a serialized JSON map.
+  /// Creates a [TutorSelection] from a serialized JSON map safely.
   factory TutorSelection.fromJson(Map<String, dynamic> json) {
     return TutorSelection(
-      id: json['id'] as String? ?? '',
-      tutorId: json['tutorId'] as String? ?? '',
-      tutorName: json['tutorName'] as String? ?? '',
-      subject: json['subject'] as String? ?? '',
-      description: json['description'] as String? ?? '',
-      videoUrl: json['videoUrl'] as String? ?? '',
-      decisionNote: json['decisionNote'] as String? ?? '',
+      id: (json['id']?.toString() ?? '').trim(),
+      tutorId: (json['tutorId']?.toString() ?? '').trim(),
+      tutorName: (json['tutorName']?.toString() ?? '').trim(),
+      subject: (json['subject']?.toString() ?? '').trim(),
+      description: (json['description']?.toString() ?? '').trim(),
+      videoUrl: (json['videoUrl']?.toString() ?? '').trim(),
+      decisionNote: (json['decisionNote']?.toString() ?? '').trim(),
       selectedAt:
-          DateTime.tryParse(json['selectedAt'] as String? ?? '') ??
+          DateTime.tryParse(json['selectedAt']?.toString() ?? '') ??
           DateTime.now(),
     );
   }

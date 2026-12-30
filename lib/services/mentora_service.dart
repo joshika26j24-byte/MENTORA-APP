@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import '../models/learning_record.dart';
 import '../models/tutor.dart';
 import '../models/tutor_selection.dart';
+import '../utils/error_handler.dart';
 import 'mentora_storage.dart';
 
 /// Manages tutor profiles and learner records for the application.
@@ -14,15 +15,27 @@ class MentoraService extends ChangeNotifier {
     List<Tutor>? initialTutors,
     this.storage,
     bool initialLoading = false,
+    String? initialError,
   }) : _tutors = List<Tutor>.from(initialTutors ?? _defaultTutors),
-       _isLoading = initialLoading;
+       _isLoading = initialLoading,
+       _errorMessage = initialError;
 
-  /// Creates a [MentoraService] loaded from local [MentoraStorage].
+  /// Creates a [MentoraService] loaded safely from local [MentoraStorage].
   static Future<MentoraService> create({MentoraStorage? storage}) async {
-    final activeStorage = storage ?? await MentoraStorage.create();
-    final service = MentoraService(storage: activeStorage);
-    await service.loadFromStorage();
-    return service;
+    try {
+      final activeStorage = storage ?? await MentoraStorage.create();
+      final service = MentoraService(storage: activeStorage);
+      await service.loadFromStorage();
+      return service;
+    } catch (error) {
+      return MentoraService(
+        initialError: AppErrorHandler.friendlyMessage(
+          error,
+          fallback:
+              'Local storage could not be initialized. Running in temporary session mode.',
+        ),
+      );
+    }
   }
 
   static const List<Tutor> _defaultTutors = [
@@ -70,16 +83,32 @@ class MentoraService extends ChangeNotifier {
   final List<TutorSelection> _selections = [];
   final List<LearningRecord> _records = [];
   bool _isLoading;
+  String? _errorMessage;
 
   /// Whether the service is currently loading persisted data.
   bool get isLoading => _isLoading;
 
-  /// Loads persisted tutors and selections from storage.
+  /// Latest user-friendly error message from a storage or service failure, if any.
+  String? get errorMessage => _errorMessage;
+
+  /// Clears any active service error message and notifies listeners.
+  void clearError() {
+    if (_errorMessage == null) return;
+    _errorMessage = null;
+    notifyListeners();
+  }
+
+  /// Loads persisted tutors and selections from storage safely.
   Future<void> loadFromStorage() async {
     final activeStorage = storage;
-    if (activeStorage == null) return;
+    if (activeStorage == null) {
+      _errorMessage = null;
+      notifyListeners();
+      return;
+    }
 
     _isLoading = true;
+    _errorMessage = null;
     notifyListeners();
     try {
       if (activeStorage.hasSavedTutors) {
@@ -96,8 +125,29 @@ class MentoraService extends ChangeNotifier {
       _records
         ..clear()
         ..addAll(activeStorage.loadRecords());
+    } catch (error) {
+      _errorMessage = AppErrorHandler.friendlyMessage(
+        error,
+        fallback: 'Could not load saved data. Showing available defaults.',
+      );
     } finally {
       _isLoading = false;
+      notifyListeners();
+    }
+  }
+
+  Future<void> _runSafePersist(Future<void> Function() action) async {
+    try {
+      await action();
+      if (_errorMessage != null) {
+        _errorMessage = null;
+        notifyListeners();
+      }
+    } catch (error) {
+      _errorMessage = AppErrorHandler.friendlyMessage(
+        error,
+        fallback: 'Changes could not be saved to local storage.',
+      );
       notifyListeners();
     }
   }
@@ -105,19 +155,19 @@ class MentoraService extends ChangeNotifier {
   void _persistTutors() {
     final activeStorage = storage;
     if (activeStorage == null) return;
-    unawaited(activeStorage.saveTutors(_tutors));
+    unawaited(_runSafePersist(() => activeStorage.saveTutors(_tutors)));
   }
 
   void _persistSelections() {
     final activeStorage = storage;
     if (activeStorage == null) return;
-    unawaited(activeStorage.saveSelections(_selections));
+    unawaited(_runSafePersist(() => activeStorage.saveSelections(_selections)));
   }
 
   void _persistRecords() {
     final activeStorage = storage;
     if (activeStorage == null) return;
-    unawaited(activeStorage.saveRecords(_records));
+    unawaited(_runSafePersist(() => activeStorage.saveRecords(_records)));
   }
 
   /// Unmodifiable list of registered tutors.
