@@ -17,6 +17,7 @@ import 'package:mentora/services/mentora_service.dart';
 import 'package:mentora/theme/app_colors.dart';
 import 'package:mentora/theme/app_theme.dart';
 import 'package:mentora/widgets/mentora_logo.dart';
+import 'package:mentora/widgets/subject_filter_bar.dart';
 import 'package:mentora/widgets/tutor_profile_card.dart';
 import 'package:mentora/widgets/tutor_summary_card.dart';
 
@@ -527,9 +528,85 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('No matching tutors'), findsOneWidget);
 
-    await tester.tap(find.text('Clear Search'));
+    final clearSearchButton = find.text('Clear Search');
+    await tester.ensureVisible(clearSearchButton);
+    await tester.pumpAndSettle();
+    await tester.tap(clearSearchButton);
     await tester.pumpAndSettle();
     expect(find.text('Dr. Ananya Rao'), findsOneWidget);
+    expect(find.text('4 mentors available across subjects'), findsOneWidget);
+  });
+
+  testWidgets('Subject filter bar filters tutors and clears active filters', (
+    WidgetTester tester,
+  ) async {
+    final service = MentoraService();
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: AppTheme.light,
+        home: MainShell(
+          initialTab: AppTab.tutorBoard,
+          service: service,
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.byType(SubjectFilterBar), findsOneWidget);
+
+    await tester.tap(
+      find.descendant(
+        of: find.byType(SubjectFilterBar),
+        matching: find.text('Physics'),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('Prof. Vikram Menon'), findsOneWidget);
+    expect(find.text('Dr. Ananya Rao'), findsNothing);
+    expect(find.text('Showing 1 of 4 tutors'), findsOneWidget);
+    expect(find.text('Clear Filter'), findsOneWidget);
+
+    await tester.tap(find.text('Clear Filter'));
+    await tester.pumpAndSettle();
+    expect(find.text('Dr. Ananya Rao'), findsOneWidget);
+    expect(find.text('4 mentors available across subjects'), findsOneWidget);
+    expect(find.text('Clear Filter'), findsNothing);
+
+    final mathChip = find.descendant(
+      of: find.byType(SubjectFilterBar),
+      matching: find.text('Mathematics'),
+    );
+    await tester.tap(mathChip);
+    await tester.pumpAndSettle();
+    expect(find.text('Dr. Ananya Rao'), findsOneWidget);
+    expect(find.text('Prof. Vikram Menon'), findsNothing);
+
+    await tester.enterText(
+      find.widgetWithText(TextField, 'Search by tutor name or subject'),
+      'Meera',
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('No matching tutors'), findsOneWidget);
+
+    final clearFiltersButton = find.text('Clear Filters');
+    await tester.ensureVisible(clearFiltersButton);
+    await tester.pumpAndSettle();
+    await tester.tap(clearFiltersButton);
+    await tester.pumpAndSettle();
+    expect(find.text('Dr. Ananya Rao'), findsOneWidget);
+    expect(find.text('4 mentors available across subjects'), findsOneWidget);
+
+    await tester.tap(mathChip);
+    await tester.pumpAndSettle();
+    expect(find.text('Showing 1 of 4 tutors'), findsOneWidget);
+
+    await tester.tap(
+      find.descendant(
+        of: find.byType(SubjectFilterBar),
+        matching: find.text('All'),
+      ),
+    );
+    await tester.pumpAndSettle();
     expect(find.text('4 mentors available across subjects'), findsOneWidget);
   });
 }

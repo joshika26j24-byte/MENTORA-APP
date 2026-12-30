@@ -33,24 +33,24 @@ class EmptyStateView extends StatelessWidget {
     final colors = theme.colorScheme;
 
     return Center(
-      child: Padding(
-        padding: const EdgeInsets.all(24),
+      child: SingleChildScrollView(
+        padding: const EdgeInsets.all(20),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
             CircleAvatar(
-              radius: 28,
+              radius: 24,
               backgroundColor: colors.primaryContainer,
               foregroundColor: colors.onPrimaryContainer,
-              child: Icon(icon, size: 28),
+              child: Icon(icon, size: 24),
             ),
-            const SizedBox(height: 16),
+            const SizedBox(height: 12),
             Text(
               title,
               style: theme.textTheme.titleMedium,
               textAlign: TextAlign.center,
             ),
-            const SizedBox(height: 6),
+            const SizedBox(height: 4),
             Text(
               message,
               style: theme.textTheme.bodyMedium?.copyWith(
@@ -59,7 +59,7 @@ class EmptyStateView extends StatelessWidget {
               textAlign: TextAlign.center,
             ),
             if (actionLabel != null && onAction != null) ...[
-              const SizedBox(height: 16),
+              const SizedBox(height: 12),
               FilledButton(
                 onPressed: onAction,
                 child: Text(actionLabel!),

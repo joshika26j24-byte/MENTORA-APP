@@ -7,10 +7,11 @@ import '../services/mentora_service.dart';
 import '../widgets/delete_tutor_dialog.dart';
 import '../widgets/empty_state_view.dart';
 import '../widgets/section_header.dart';
+import '../widgets/subject_filter_bar.dart';
 import '../widgets/tutor_profile_card.dart';
 import 'tutor_profile_screen.dart';
 
-/// Displays the directory of tutor profiles with instant search by name or subject.
+/// Displays tutor profiles with instant search and subject-based filtering.
 class TutorBoardScreen extends StatefulWidget {
   /// Creates a [TutorBoardScreen].
   const TutorBoardScreen({
@@ -36,6 +37,7 @@ class TutorBoardScreen extends StatefulWidget {
 class _TutorBoardScreenState extends State<TutorBoardScreen> {
   final TextEditingController _searchController = TextEditingController();
   String _searchQuery = '';
+  String? _selectedSubject;
 
   @override
   void dispose() {
@@ -46,6 +48,18 @@ class _TutorBoardScreenState extends State<TutorBoardScreen> {
   void _clearSearch() {
     _searchController.clear();
     setState(() => _searchQuery = '');
+  }
+
+  void _clearSubjectFilter() {
+    setState(() => _selectedSubject = null);
+  }
+
+  void _clearAllFilters() {
+    _searchController.clear();
+    setState(() {
+      _searchQuery = '';
+      _selectedSubject = null;
+    });
   }
 
   Future<void> _confirmDelete(BuildContext context, Tutor tutor) async {
@@ -108,11 +122,31 @@ class _TutorBoardScreenState extends State<TutorBoardScreen> {
       );
     }
 
-    final tutors = activeService!.searchTutors(_searchQuery);
+    final subjects = activeService!.distinctSubjects;
+    final activeSubject =
+        subjects.contains(_selectedSubject) ? _selectedSubject : null;
+    final tutors = activeService.filterTutors(
+      query: _searchQuery,
+      subject: activeSubject,
+    );
     final isSearching = _searchQuery.trim().isNotEmpty;
-    final subtitle = isSearching
+    final hasFilters = isSearching || activeSubject != null;
+    final subtitle = hasFilters
         ? 'Showing ${tutors.length} of ${allTutors.length} tutors'
         : '${allTutors.length} mentors available across subjects';
+
+    final String emptyActionLabel;
+    final VoidCallback emptyAction;
+    if (isSearching && activeSubject != null) {
+      emptyActionLabel = 'Clear Filters';
+      emptyAction = _clearAllFilters;
+    } else if (activeSubject != null) {
+      emptyActionLabel = 'Clear Filter';
+      emptyAction = _clearSubjectFilter;
+    } else {
+      emptyActionLabel = 'Clear Search';
+      emptyAction = _clearSearch;
+    }
 
     return Column(
       children: [
@@ -124,6 +158,15 @@ class _TutorBoardScreenState extends State<TutorBoardScreen> {
               SectionHeader(title: 'Tutor Board', subtitle: subtitle),
               const SizedBox(height: 12),
               _buildSearchField(context),
+              const SizedBox(height: 12),
+              SubjectFilterBar(
+                subjects: subjects,
+                selectedSubject: activeSubject,
+                hasActiveFilters: hasFilters,
+                onSelected: (subject) =>
+                    setState(() => _selectedSubject = subject),
+                onClearFilters: _clearAllFilters,
+              ),
             ],
           ),
         ),
@@ -133,9 +176,9 @@ class _TutorBoardScreenState extends State<TutorBoardScreen> {
                   icon: Icons.search_off_rounded,
                   title: 'No matching tutors',
                   message:
-                      'No tutors matched "${_searchQuery.trim()}" by name or subject.',
-                  actionLabel: 'Clear Search',
-                  onAction: _clearSearch,
+                      'No tutors matched the current search or subject filter.',
+                  actionLabel: emptyActionLabel,
+                  onAction: emptyAction,
                 )
               : ListView.separated(
                   key: const PageStorageKey<String>('tutor_board_screen'),
