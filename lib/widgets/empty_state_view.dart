@@ -1,6 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
-/// Centered placeholder view for screens with no items yet.
+/// Centered placeholder view for screens with empty or unavailable collections.
 class EmptyStateView extends StatelessWidget {
   /// Creates an [EmptyStateView].
   const EmptyStateView({
@@ -10,6 +10,8 @@ class EmptyStateView extends StatelessWidget {
     required this.message,
     this.actionLabel,
     this.onAction,
+    this.secondaryActionLabel,
+    this.onSecondaryAction,
   });
 
   /// Icon representing the empty collection or section.
@@ -21,11 +23,17 @@ class EmptyStateView extends StatelessWidget {
   /// Explanatory message shown under [title].
   final String message;
 
-  /// Optional action button label.
+  /// Optional primary action button label.
   final String? actionLabel;
 
-  /// Callback triggered when the optional action button is pressed.
+  /// Callback triggered when the optional primary action button is pressed.
   final VoidCallback? onAction;
+
+  /// Optional secondary action button label.
+  final String? secondaryActionLabel;
+
+  /// Callback triggered when the optional secondary action button is pressed.
+  final VoidCallback? onSecondaryAction;
 
   @override
   Widget build(BuildContext context) {
@@ -39,10 +47,10 @@ class EmptyStateView extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           children: [
             CircleAvatar(
-              radius: 24,
+              radius: 26,
               backgroundColor: colors.primaryContainer,
               foregroundColor: colors.onPrimaryContainer,
-              child: Icon(icon, size: 24),
+              child: Icon(icon, size: 26),
             ),
             const SizedBox(height: 12),
             Text(
@@ -50,7 +58,7 @@ class EmptyStateView extends StatelessWidget {
               style: theme.textTheme.titleMedium,
               textAlign: TextAlign.center,
             ),
-            const SizedBox(height: 4),
+            const SizedBox(height: 6),
             Text(
               message,
               style: theme.textTheme.bodyMedium?.copyWith(
@@ -58,11 +66,27 @@ class EmptyStateView extends StatelessWidget {
               ),
               textAlign: TextAlign.center,
             ),
-            if (actionLabel != null && onAction != null) ...[
-              const SizedBox(height: 12),
-              FilledButton(
-                onPressed: onAction,
-                child: Text(actionLabel!),
+            if ((actionLabel != null && onAction != null) ||
+                (secondaryActionLabel != null &&
+                    onSecondaryAction != null)) ...[
+              const SizedBox(height: 14),
+              Wrap(
+                spacing: 10,
+                runSpacing: 8,
+                alignment: WrapAlignment.center,
+                children: [
+                  if (actionLabel != null && onAction != null)
+                    FilledButton(
+                      onPressed: onAction,
+                      child: Text(actionLabel!),
+                    ),
+                  if (secondaryActionLabel != null &&
+                      onSecondaryAction != null)
+                    OutlinedButton(
+                      onPressed: onSecondaryAction,
+                      child: Text(secondaryActionLabel!),
+                    ),
+                ],
               ),
             ],
           ],

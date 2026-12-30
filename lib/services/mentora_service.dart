@@ -13,7 +13,9 @@ class MentoraService extends ChangeNotifier {
   MentoraService({
     List<Tutor>? initialTutors,
     this.storage,
-  }) : _tutors = List<Tutor>.from(initialTutors ?? _defaultTutors);
+    bool initialLoading = false,
+  }) : _tutors = List<Tutor>.from(initialTutors ?? _defaultTutors),
+       _isLoading = initialLoading;
 
   /// Creates a [MentoraService] loaded from local [MentoraStorage].
   static Future<MentoraService> create({MentoraStorage? storage}) async {
@@ -67,27 +69,37 @@ class MentoraService extends ChangeNotifier {
   final List<Tutor> _tutors;
   final List<TutorSelection> _selections = [];
   final List<LearningRecord> _records = [];
+  bool _isLoading;
+
+  /// Whether the service is currently loading persisted data.
+  bool get isLoading => _isLoading;
 
   /// Loads persisted tutors and selections from storage.
   Future<void> loadFromStorage() async {
     final activeStorage = storage;
     if (activeStorage == null) return;
 
-    if (activeStorage.hasSavedTutors) {
-      _tutors
-        ..clear()
-        ..addAll(activeStorage.loadTutors());
-    } else {
-      await activeStorage.saveTutors(_tutors);
-    }
-
-    _selections
-      ..clear()
-      ..addAll(activeStorage.loadSelections());
-    _records
-      ..clear()
-      ..addAll(activeStorage.loadRecords());
+    _isLoading = true;
     notifyListeners();
+    try {
+      if (activeStorage.hasSavedTutors) {
+        _tutors
+          ..clear()
+          ..addAll(activeStorage.loadTutors());
+      } else {
+        await activeStorage.saveTutors(_tutors);
+      }
+
+      _selections
+        ..clear()
+        ..addAll(activeStorage.loadSelections());
+      _records
+        ..clear()
+        ..addAll(activeStorage.loadRecords());
+    } finally {
+      _isLoading = false;
+      notifyListeners();
+    }
   }
 
   void _persistTutors() {
