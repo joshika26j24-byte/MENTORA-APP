@@ -1,0 +1,104 @@
+import 'package:material_ui/material_ui.dart';
+
+import '../routes/app_routes.dart';
+import 'add_tutor_screen.dart';
+import 'home_screen.dart';
+import 'my_records_screen.dart';
+import 'tutor_board_screen.dart';
+
+/// Top-level navigation shell connecting Mentora's four primary screens.
+class MainShell extends StatefulWidget {
+  /// Creates a [MainShell] starting on [initialTab].
+  const MainShell({
+    super.key,
+    this.initialTab = AppTab.home,
+  });
+
+  /// Initial destination shown when the shell mounts.
+  final AppTab initialTab;
+
+  @override
+  State<MainShell> createState() => _MainShellState();
+}
+
+class _MainShellState extends State<MainShell> {
+  final PageStorageBucket _storageBucket = PageStorageBucket();
+  late AppTab _currentTab;
+
+  @override
+  void initState() {
+    super.initState();
+    _currentTab = widget.initialTab;
+  }
+
+  void _selectTab(AppTab tab) {
+    if (tab == _currentTab) return;
+    setState(() => _currentTab = tab);
+  }
+
+  Widget _buildActiveScreen() {
+    final Widget screen = switch (_currentTab) {
+      AppTab.home => const HomeScreen(),
+      AppTab.tutorBoard => const TutorBoardScreen(),
+      AppTab.addTutor => const AddTutorScreen(),
+      AppTab.myRecords => const MyRecordsScreen(),
+    };
+    return KeyedSubtree(
+      key: ValueKey<AppTab>(_currentTab),
+      child: screen,
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(
+        title: AnimatedSwitcher(
+          duration: const Duration(milliseconds: 180),
+          child: Text(
+            _currentTab.title,
+            key: ValueKey<String>(_currentTab.title),
+          ),
+        ),
+      ),
+      body: PageStorage(
+        bucket: _storageBucket,
+        child: AnimatedSwitcher(
+          duration: AppRoutes.transitionDuration,
+          switchInCurve: Curves.easeOutCubic,
+          switchOutCurve: Curves.easeInCubic,
+          transitionBuilder: (child, animation) {
+            final slide = Tween<Offset>(
+              begin: const Offset(0, 0.025),
+              end: Offset.zero,
+            ).animate(animation);
+            return FadeTransition(
+              opacity: animation,
+              child: SlideTransition(position: slide, child: child),
+            );
+          },
+          child: _buildActiveScreen(),
+        ),
+      ),
+      bottomNavigationBar: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          const Divider(height: 1),
+          NavigationBar(
+            selectedIndex: _currentTab.index,
+            onDestinationSelected: (index) => _selectTab(AppTab.values[index]),
+            destinations: AppTab.values
+                .map(
+                  (tab) => NavigationDestination(
+                    icon: Icon(tab.icon),
+                    selectedIcon: Icon(tab.selectedIcon),
+                    label: tab.label,
+                  ),
+                )
+                .toList(),
+          ),
+        ],
+      ),
+    );
+  }
+}
