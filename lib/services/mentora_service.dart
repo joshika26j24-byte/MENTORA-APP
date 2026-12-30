@@ -82,6 +82,14 @@ class MentoraService extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// Replaces an existing tutor matching [updatedTutor.id] and notifies listeners.
+  void updateTutor(Tutor updatedTutor) {
+    final index = _tutors.indexWhere((tutor) => tutor.id == updatedTutor.id);
+    if (index == -1) return;
+    _tutors[index] = updatedTutor;
+    notifyListeners();
+  }
+
   /// Updates the video URL for the tutor matching [tutorId] and notifies listeners.
   void updateTutorVideoUrl(String tutorId, String videoUrl) {
     final index = _tutors.indexWhere((tutor) => tutor.id == tutorId);
