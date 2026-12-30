@@ -5,7 +5,50 @@ import '../models/tutor.dart';
 
 /// Manages tutor profiles and learner records for the application.
 class MentoraService extends ChangeNotifier {
-  final List<Tutor> _tutors = [];
+  /// Creates a [MentoraService], seeded with starter tutors unless [initialTutors] is provided.
+  MentoraService({List<Tutor>? initialTutors})
+      : _tutors = List<Tutor>.from(initialTutors ?? _defaultTutors);
+
+  static const List<Tutor> _defaultTutors = [
+    Tutor(
+      id: 'tutor-1',
+      name: 'Dr. Ananya Rao',
+      subject: 'Mathematics',
+      description:
+          'Guides calculus, linear algebra, and exam problem-solving with step-by-step practice.',
+      videoUrl: 'https://www.youtube.com/watch?v=mentora-math-intro',
+      experienceYears: 8,
+    ),
+    Tutor(
+      id: 'tutor-2',
+      name: 'Prof. Vikram Menon',
+      subject: 'Physics',
+      description:
+          'Focuses on mechanics, electromagnetism, and visual conceptual intuition for STEM learners.',
+      videoUrl: 'https://www.youtube.com/watch?v=mentora-physics-intro',
+      experienceYears: 6,
+    ),
+    Tutor(
+      id: 'tutor-3',
+      name: 'Meera Nair',
+      subject: 'Computer Science',
+      description:
+          'Mentors students in data structures, algorithms, and Flutter mobile app fundamentals.',
+      videoUrl: 'https://www.youtube.com/watch?v=mentora-cs-intro',
+      experienceYears: 5,
+    ),
+    Tutor(
+      id: 'tutor-4',
+      name: 'Daniel Joseph',
+      subject: 'English Literature',
+      description:
+          'Supports academic writing, critical reading, and clear structured essay composition.',
+      videoUrl: '',
+      experienceYears: 7,
+    ),
+  ];
+
+  final List<Tutor> _tutors;
   final List<LearningRecord> _records = [];
 
   /// Unmodifiable list of registered tutors.
@@ -13,6 +56,17 @@ class MentoraService extends ChangeNotifier {
 
   /// Unmodifiable list of saved learning records.
   List<LearningRecord> get records => List.unmodifiable(_records);
+
+  /// Total number of tutors currently on the board.
+  int get totalTutors => _tutors.length;
+
+  /// Distinct subjects covered across registered tutors.
+  List<String> get distinctSubjects =>
+      _tutors.map((tutor) => tutor.subject).toSet().toList();
+
+  /// Number of tutors that have an intro or lesson video URL configured.
+  int get tutorsWithVideoCount =>
+      _tutors.where((tutor) => tutor.videoUrl.trim().isNotEmpty).length;
 
   /// Adds a [tutor] and notifies active listeners.
   void addTutor(Tutor tutor) {

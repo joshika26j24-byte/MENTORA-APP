@@ -5,9 +5,10 @@ class Tutor {
     required this.id,
     required this.name,
     required this.subject,
-    required this.experienceYears,
-    required this.hourlyRate,
-    this.bio = '',
+    required this.description,
+    this.videoUrl = '',
+    this.experienceYears = 0,
+    this.hourlyRate = 0,
     this.isAvailable = true,
   });
 
@@ -20,35 +21,52 @@ class Tutor {
   /// Primary subject taught by the tutor.
   final String subject;
 
+  /// Detailed teaching focus and background description.
+  final String description;
+
+  /// Optional intro or lesson video URL for the tutor.
+  final String videoUrl;
+
   /// Years of teaching or mentoring experience.
   final int experienceYears;
 
   /// Hourly mentoring rate.
   final double hourlyRate;
 
-  /// Short biography or teaching focus.
-  final String bio;
-
   /// Whether the tutor is currently accepting learners.
   final bool isAvailable;
+
+  /// Computes up to two uppercase monogram initials from [name].
+  String get initials {
+    final parts = name
+        .trim()
+        .split(RegExp(r'\s+'))
+        .where((part) => part.isNotEmpty)
+        .toList();
+    if (parts.isEmpty) return '?';
+    if (parts.length == 1) return parts.first[0].toUpperCase();
+    return '${parts.first[0]}${parts.last[0]}'.toUpperCase();
+  }
 
   /// Returns a copy of this tutor with the given fields updated.
   Tutor copyWith({
     String? id,
     String? name,
     String? subject,
+    String? description,
+    String? videoUrl,
     int? experienceYears,
     double? hourlyRate,
-    String? bio,
     bool? isAvailable,
   }) {
     return Tutor(
       id: id ?? this.id,
       name: name ?? this.name,
       subject: subject ?? this.subject,
+      description: description ?? this.description,
+      videoUrl: videoUrl ?? this.videoUrl,
       experienceYears: experienceYears ?? this.experienceYears,
       hourlyRate: hourlyRate ?? this.hourlyRate,
-      bio: bio ?? this.bio,
       isAvailable: isAvailable ?? this.isAvailable,
     );
   }

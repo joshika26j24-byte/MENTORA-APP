@@ -1,0 +1,162 @@
+import 'package:material_ui/material_ui.dart';
+
+import 'mentora_card.dart';
+
+/// Displays an overview of registered tutors, subjects, and linked videos.
+class TutorSummaryCard extends StatelessWidget {
+  /// Creates a [TutorSummaryCard].
+  const TutorSummaryCard({
+    super.key,
+    required this.tutorCount,
+    required this.subjectCount,
+    required this.videoCount,
+    required this.subjects,
+    this.onViewBoard,
+  });
+
+  /// Total number of tutors on the Tutor Board.
+  final int tutorCount;
+
+  /// Number of distinct subjects covered.
+  final int subjectCount;
+
+  /// Number of tutors with a linked video URL.
+  final int videoCount;
+
+  /// Distinct subject names shown as summary tags.
+  final List<String> subjects;
+
+  /// Optional callback invoked when the user taps to open the Tutor Board.
+  final VoidCallback? onViewBoard;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final colors = theme.colorScheme;
+
+    return MentoraCard(
+      onTap: onViewBoard,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Icon(Icons.analytics_outlined, color: colors.primary, size: 22),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Text(
+                  'Tutor Board Summary',
+                  style: theme.textTheme.titleMedium,
+                ),
+              ),
+              if (onViewBoard != null)
+                TextButton(
+                  onPressed: onViewBoard,
+                  child: const Text('View Board'),
+                ),
+            ],
+          ),
+          const SizedBox(height: 12),
+          Row(
+            children: [
+              Expanded(
+                child: _SummaryMetricTile(
+                  label: 'Tutors',
+                  value: '$tutorCount',
+                  icon: Icons.people_outline_rounded,
+                  tint: colors.primary,
+                ),
+              ),
+              const SizedBox(width: 10),
+              Expanded(
+                child: _SummaryMetricTile(
+                  label: 'Subjects',
+                  value: '$subjectCount',
+                  icon: Icons.menu_book_outlined,
+                  tint: colors.secondary,
+                ),
+              ),
+              const SizedBox(width: 10),
+              Expanded(
+                child: _SummaryMetricTile(
+                  label: 'Videos',
+                  value: '$videoCount',
+                  icon: Icons.ondemand_video_outlined,
+                  tint: colors.tertiary,
+                ),
+              ),
+            ],
+          ),
+          if (subjects.isNotEmpty) ...[
+            const SizedBox(height: 14),
+            Wrap(
+              spacing: 8,
+              runSpacing: 8,
+              children: subjects
+                  .take(4)
+                  .map(
+                    (subject) => Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 10,
+                        vertical: 5,
+                      ),
+                      decoration: BoxDecoration(
+                        color: colors.surfaceContainerHighest,
+                        borderRadius: BorderRadius.circular(20),
+                      ),
+                      child: Text(
+                        subject,
+                        style: theme.textTheme.labelMedium?.copyWith(
+                          color: colors.onSurface,
+                        ),
+                      ),
+                    ),
+                  )
+                  .toList(),
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+}
+
+class _SummaryMetricTile extends StatelessWidget {
+  const _SummaryMetricTile({
+    required this.label,
+    required this.value,
+    required this.icon,
+    required this.tint,
+  });
+
+  final String label;
+  final String value;
+  final IconData icon;
+  final Color tint;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final colors = theme.colorScheme;
+
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 12),
+      decoration: BoxDecoration(
+        color: colors.surfaceContainerHighest.withValues(alpha: 0.65),
+        borderRadius: BorderRadius.circular(12),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Icon(icon, size: 18, color: tint),
+          const SizedBox(height: 6),
+          Text(
+            value,
+            style: theme.textTheme.titleLarge?.copyWith(color: colors.onSurface),
+          ),
+          Text(label, style: theme.textTheme.bodySmall),
+        ],
+      ),
+    );
+  }
+}
