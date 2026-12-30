@@ -14,13 +14,25 @@ abstract final class FormValidators {
     if (trimmed.isEmpty) {
       return 'Please enter $fieldName.';
     }
+    final normalizedLabel = _formatFieldLabel(fieldName);
     if (trimmed.length < minLength) {
-      return '$fieldName must be at least $minLength characters.';
+      return '$normalizedLabel must be at least $minLength characters.';
     }
     if (maxLength != null && trimmed.length > maxLength) {
-      return '$fieldName cannot exceed $maxLength characters.';
+      return '$normalizedLabel cannot exceed $maxLength characters.';
     }
     return null;
+  }
+
+  static String _formatFieldLabel(String fieldName) {
+    var label = fieldName.trim();
+    if (label.toLowerCase().startsWith('a ')) {
+      label = label.substring(2).trim();
+    } else if (label.toLowerCase().startsWith('an ')) {
+      label = label.substring(3).trim();
+    }
+    if (label.isEmpty) return 'This field';
+    return '${label[0].toUpperCase()}${label.substring(1)}';
   }
 
   /// Validates a tutor's full display name with user-friendly feedback.

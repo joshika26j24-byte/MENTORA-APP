@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../routes/app_routes.dart';
 import '../services/mentora_service.dart';
+import '../theme/app_colors.dart';
 import '../utils/responsive.dart';
 import '../widgets/animated_fade_slide.dart';
 import '../widgets/loading_state_view.dart';
@@ -42,21 +43,20 @@ class HomeScreen extends StatelessWidget {
 
   Widget _buildWelcomeBanner(BuildContext context) {
     final theme = Theme.of(context);
-    final colors = theme.colorScheme;
     final compact = ResponsiveLayout.isCompact(context);
 
     return Container(
       padding: EdgeInsets.all(compact ? 16 : 20),
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(20),
-        gradient: LinearGradient(
+        gradient: const LinearGradient(
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
-          colors: [colors.primary, colors.secondary],
+          colors: [AppColors.primary, AppColors.secondary],
         ),
         boxShadow: [
           BoxShadow(
-            color: colors.primary.withValues(alpha: 0.2),
+            color: AppColors.primary.withValues(alpha: 0.2),
             blurRadius: 18,
             offset: const Offset(0, 8),
           ),

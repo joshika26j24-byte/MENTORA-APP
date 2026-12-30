@@ -129,11 +129,11 @@ class _TutorFormState extends State<TutorForm> {
     );
 
     if (widget.resetOnSubmit) {
-      _formKey.currentState?.reset();
       _nameController.clear();
       _subjectController.clear();
       _descriptionController.clear();
       _videoUrlController.clear();
+      _formKey.currentState?.reset();
     }
 
     FocusScope.of(context).unfocus();

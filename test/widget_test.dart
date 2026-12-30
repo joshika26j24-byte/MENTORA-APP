@@ -22,6 +22,7 @@ import 'package:mentora/services/mentora_service.dart';
 import 'package:mentora/services/mentora_storage.dart';
 import 'package:mentora/theme/app_colors.dart';
 import 'package:mentora/theme/app_theme.dart';
+import 'package:mentora/utils/form_validators.dart';
 import 'package:mentora/widgets/error_state_view.dart';
 import 'package:mentora/widgets/learning_record_card.dart';
 import 'package:mentora/widgets/loading_state_view.dart';
@@ -1270,4 +1271,124 @@ void main() {
 
     await tester.binding.setSurfaceSize(null);
   });
+
+  testWidgets(
+    'Final review verifies dark theme rendering, system back navigation to Home, and clean validation messages',
+    (WidgetTester tester) async {
+      final service = MentoraService();
+      service.saveTutorSelection(
+        service.tutors.first,
+        decisionNote: 'Strong dark mode contrast check',
+      );
+      service.addRecord(
+        LearningRecord(
+          id: 'dark-rec-1',
+          type: RecordType.decision,
+          title: 'Dark Theme Check',
+          tutorName: 'Dr. Ananya Rao',
+          subject: 'Mathematics',
+          sessionDate: DateTime(2026, 12, 31),
+          notes: 'Verify contrast and readability in dark mode.',
+        ),
+      );
+
+      expect(
+        FormValidators.validateRequired('x', fieldName: 'a record title'),
+        'Record title must be at least 2 characters.',
+      );
+      expect(
+        FormValidators.validateRequired('abc', fieldName: 'notes', minLength: 5),
+        'Notes must be at least 5 characters.',
+      );
+
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: AppTheme.dark,
+          home: MainShell(
+            initialTab: AppTab.home,
+            service: service,
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.byType(HomeScreen), findsOneWidget);
+      expect(
+        AppTheme.dark.colorScheme.secondary.computeLuminance(),
+        greaterThan(0.25),
+      );
+
+      await tester.tap(
+        find.descendant(
+          of: find.byType(NavigationBar),
+          matching: find.text('Tutor Board'),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(find.byType(TutorBoardScreen), findsOneWidget);
+
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+      expect(find.byType(HomeScreen), findsOneWidget);
+
+      await tester.tap(
+        find.descendant(
+          of: find.byType(NavigationBar),
+          matching: find.text('My Records'),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(find.byType(MyRecordsScreen), findsOneWidget);
+
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+      expect(find.byType(HomeScreen), findsOneWidget);
+
+      await tester.tap(
+        find.descendant(
+          of: find.byType(NavigationBar),
+          matching: find.text('Add Tutor'),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(find.byType(AddTutorScreen), findsOneWidget);
+
+      await tester.enterText(
+        find.widgetWithText(TextFormField, 'Tutor Name'),
+        'Kavya Iyer',
+      );
+      await tester.enterText(
+        find.widgetWithText(TextFormField, 'Subject'),
+        'Biology',
+      );
+      await tester.enterText(
+        find.widgetWithText(TextFormField, 'Description'),
+        'Cell biology and exam preparation sessions.',
+      );
+
+      final saveBtn = find.text('Save Tutor');
+      final addScrollable = find
+          .descendant(
+            of: find.byType(AddTutorScreen),
+            matching: find.byType(Scrollable),
+          )
+          .first;
+      await tester.scrollUntilVisible(saveBtn, 200, scrollable: addScrollable);
+      await tester.ensureVisible(saveBtn);
+      await tester.pumpAndSettle();
+      await tester.tap(saveBtn);
+      await tester.pumpAndSettle();
+
+      expect(find.byType(TutorBoardScreen), findsOneWidget);
+
+      await tester.tap(
+        find.descendant(
+          of: find.byType(NavigationBar),
+          matching: find.text('Add Tutor'),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(find.text('Please enter the tutor’s name.'), findsNothing);
+    },
+  );
 }

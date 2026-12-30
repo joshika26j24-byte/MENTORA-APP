@@ -84,9 +84,18 @@ class _MainShellState extends State<MainShell> {
     final colors = theme.colorScheme;
     final screenHeight = MediaQuery.sizeOf(context).height;
     final isShortLandscape = screenHeight < 480;
+    final canPopRoute =
+        _currentTab == AppTab.home || Navigator.of(context).canPop();
 
-    return Scaffold(
-      appBar: AppBar(
+    return PopScope<Object?>(
+      canPop: canPopRoute,
+      onPopInvokedWithResult: (didPop, result) {
+        if (!didPop && _currentTab != AppTab.home) {
+          _selectTab(AppTab.home);
+        }
+      },
+      child: Scaffold(
+        appBar: AppBar(
         toolbarHeight: isShortLandscape ? 48 : kToolbarHeight,
         title: AnimatedSwitcher(
           duration: const Duration(milliseconds: 180),
@@ -221,6 +230,7 @@ class _MainShellState extends State<MainShell> {
                 .toList(),
           ),
         ],
+      ),
       ),
     );
   }

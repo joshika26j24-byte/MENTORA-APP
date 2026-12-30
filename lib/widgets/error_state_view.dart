@@ -108,6 +108,7 @@ Widget buildSafeErrorWidget(FlutterErrorDetails details) {
             child: ConstrainedBox(
               constraints: const BoxConstraints(maxWidth: 420),
               child: const Card(
+                color: Color(0xFFFFFFFF),
                 child: Padding(
                   padding: EdgeInsets.all(20),
                   child: Column(
@@ -124,12 +125,14 @@ Widget buildSafeErrorWidget(FlutterErrorDetails details) {
                         style: TextStyle(
                           fontSize: 18,
                           fontWeight: FontWeight.w700,
+                          color: Color(0xFF0F172A),
                         ),
                         textAlign: TextAlign.center,
                       ),
                       SizedBox(height: 6),
                       Text(
                         'A section failed to render cleanly. Please switch tabs or reopen this screen.',
+                        style: TextStyle(color: Color(0xFF475569)),
                         textAlign: TextAlign.center,
                       ),
                     ],

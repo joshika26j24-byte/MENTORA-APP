@@ -78,18 +78,32 @@ abstract final class AppColors {
     required Color onSurfaceVariant,
     required Color outlineVariant,
   }) {
-    return ColorScheme.fromSeed(
+    final isDark = brightness == Brightness.dark;
+    final activeSecondary = isDark ? const Color(0xFF4FD1C5) : secondary;
+    final activeTertiary = isDark ? const Color(0xFFFBBF24) : tertiary;
+
+    final base = ColorScheme.fromSeed(
       seedColor: primary,
-      secondary: secondary,
-      tertiary: tertiary,
+      secondary: activeSecondary,
+      tertiary: activeTertiary,
       error: error,
       brightness: brightness,
-    ).copyWith(
+    );
+
+    return base.copyWith(
       surface: surface,
       surfaceContainerHighest: surfaceContainerHighest,
       onSurface: onSurface,
       onSurfaceVariant: onSurfaceVariant,
       outlineVariant: outlineVariant,
+      secondaryContainer:
+          isDark ? const Color(0xFF0F4C4C) : base.secondaryContainer,
+      onSecondaryContainer:
+          isDark ? const Color(0xFF9DF2F0) : base.onSecondaryContainer,
+      tertiaryContainer:
+          isDark ? const Color(0xFF5C3A06) : base.tertiaryContainer,
+      onTertiaryContainer:
+          isDark ? const Color(0xFFFDE68A) : base.onTertiaryContainer,
     );
   }
 }

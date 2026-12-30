@@ -1,5 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../theme/app_colors.dart';
+
 /// Branded educational emblem widget for Mentora.
 class MentoraLogo extends StatelessWidget {
   /// Creates a [MentoraLogo] at the specified square [size].
@@ -25,14 +27,14 @@ class MentoraLogo extends StatelessWidget {
       height: size,
       decoration: BoxDecoration(
         borderRadius: radius,
-        gradient: LinearGradient(
+        gradient: const LinearGradient(
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
-          colors: [colors.primary, colors.secondary],
+          colors: [AppColors.primary, AppColors.secondary],
         ),
         boxShadow: [
           BoxShadow(
-            color: colors.primary.withValues(alpha: 0.24),
+            color: AppColors.primary.withValues(alpha: 0.24),
             blurRadius: size * 0.28,
             offset: Offset(0, size * 0.12),
           ),
@@ -53,7 +55,7 @@ class MentoraLogo extends StatelessWidget {
               width: size * 0.14,
               height: size * 0.14,
               decoration: BoxDecoration(
-                color: colors.tertiary,
+                color: AppColors.tertiary,
                 shape: BoxShape.circle,
                 border: Border.all(color: Colors.white, width: 1.5),
               ),

@@ -65,43 +65,46 @@ class TutorSummaryCard extends StatelessWidget {
           return Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Wrap(
-                spacing: 8,
-                runSpacing: 6,
-                crossAxisAlignment: WrapCrossAlignment.center,
-                alignment: WrapAlignment.spaceBetween,
-                children: [
-                  Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Container(
-                        padding: const EdgeInsets.all(8),
-                        decoration: BoxDecoration(
-                          color: colors.primaryContainer,
-                          borderRadius: BorderRadius.circular(10),
+              SizedBox(
+                width: double.infinity,
+                child: Wrap(
+                  spacing: 8,
+                  runSpacing: 6,
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  alignment: WrapAlignment.spaceBetween,
+                  children: [
+                    Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Container(
+                          padding: const EdgeInsets.all(8),
+                          decoration: BoxDecoration(
+                            color: colors.primaryContainer,
+                            borderRadius: BorderRadius.circular(10),
+                          ),
+                          child: Icon(
+                            Icons.analytics_outlined,
+                            color: colors.onPrimaryContainer,
+                            size: 20,
+                          ),
                         ),
-                        child: Icon(
-                          Icons.analytics_outlined,
-                          color: colors.onPrimaryContainer,
-                          size: 20,
+                        const SizedBox(width: 10),
+                        Flexible(
+                          child: Text(
+                            'Tutor Board Summary',
+                            style: theme.textTheme.titleMedium,
+                          ),
                         ),
-                      ),
-                      const SizedBox(width: 10),
-                      Flexible(
-                        child: Text(
-                          'Tutor Board Summary',
-                          style: theme.textTheme.titleMedium,
-                        ),
-                      ),
-                    ],
-                  ),
-                  if (onViewBoard != null)
-                    TextButton.icon(
-                      onPressed: onViewBoard,
-                      icon: const Icon(Icons.arrow_forward_rounded, size: 16),
-                      label: const Text('View Board'),
+                      ],
                     ),
-                ],
+                    if (onViewBoard != null)
+                      TextButton.icon(
+                        onPressed: onViewBoard,
+                        icon: const Icon(Icons.arrow_forward_rounded, size: 16),
+                        label: const Text('View Board'),
+                      ),
+                  ],
+                ),
               ),
               const SizedBox(height: 14),
               if (isNarrow)
