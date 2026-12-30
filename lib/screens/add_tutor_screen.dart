@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../models/tutor.dart';
 import '../services/mentora_service.dart';
+import '../widgets/animated_fade_slide.dart';
 import '../widgets/section_header.dart';
 import '../widgets/tutor_form.dart';
 
@@ -42,16 +43,23 @@ class AddTutorScreen extends StatelessWidget {
       key: const PageStorageKey<String>('add_tutor_screen'),
       padding: const EdgeInsets.all(16),
       children: [
-        const SectionHeader(
-          title: 'Add Tutor',
-          subtitle: 'Create a mentor profile for the Tutor Board',
+        const AnimatedFadeSlide(
+          index: 0,
+          child: SectionHeader(
+            title: 'Add Tutor',
+            subtitle: 'Create a mentor profile for the Tutor Board',
+            icon: Icons.person_add_outlined,
+          ),
         ),
         const SizedBox(height: 16),
-        TutorForm(
-          submitLabel: 'Save Tutor',
-          submitIcon: Icons.person_add_outlined,
-          resetOnSubmit: true,
-          onSubmit: (data) => _handleCreate(context, data),
+        AnimatedFadeSlide(
+          index: 1,
+          child: TutorForm(
+            submitLabel: 'Save Tutor',
+            submitIcon: Icons.person_add_outlined,
+            resetOnSubmit: true,
+            onSubmit: (data) => _handleCreate(context, data),
+          ),
         ),
       ],
     );

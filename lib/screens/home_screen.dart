@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../routes/app_routes.dart';
 import '../services/mentora_service.dart';
+import '../widgets/animated_fade_slide.dart';
 import '../widgets/mentora_card.dart';
 import '../widgets/mentora_logo.dart';
 import '../widgets/section_header.dart';
@@ -50,11 +51,18 @@ class HomeScreen extends StatelessWidget {
           end: Alignment.bottomRight,
           colors: [colors.primary, colors.secondary],
         ),
+        boxShadow: [
+          BoxShadow(
+            color: colors.primary.withValues(alpha: 0.2),
+            blurRadius: 18,
+            offset: const Offset(0, 8),
+          ),
+        ],
       ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.center,
         children: [
-          const MentoraLogo(size: 56, showAccentRing: false),
+          const MentoraLogo(size: 58, showAccentRing: false),
           const SizedBox(width: 16),
           Expanded(
             child: Column(
@@ -70,7 +78,7 @@ class HomeScreen extends StatelessWidget {
                 Text(
                   'Connect with mentors, manage tutor profiles, and track learning records.',
                   style: theme.textTheme.bodyMedium?.copyWith(
-                    color: Colors.white.withValues(alpha: 0.9),
+                    color: Colors.white.withValues(alpha: 0.92),
                   ),
                 ),
               ],
@@ -118,42 +126,71 @@ class HomeScreen extends StatelessWidget {
       key: const PageStorageKey<String>('home_screen'),
       padding: const EdgeInsets.all(16),
       children: [
-        _buildWelcomeBanner(context),
+        AnimatedFadeSlide(
+          index: 0,
+          child: _buildWelcomeBanner(context),
+        ),
         const SizedBox(height: 18),
-        _buildTutorSummary(),
+        AnimatedFadeSlide(
+          index: 1,
+          child: _buildTutorSummary(),
+        ),
         const SizedBox(height: 22),
-        const SectionHeader(
-          title: 'Quick Navigation',
-          subtitle: 'Jump directly to any section',
+        const AnimatedFadeSlide(
+          index: 2,
+          child: SectionHeader(
+            title: 'Quick Navigation',
+            subtitle: 'Jump directly to any section',
+            icon: Icons.explore_outlined,
+          ),
         ),
         const SizedBox(height: 12),
-        for (final option in _navigationOptions) ...[
-          MentoraCard(
-            onTap: onNavigate != null ? () => onNavigate!(option.tab) : null,
-            child: Row(
-              children: [
-                CircleAvatar(
-                  backgroundColor: colors.primaryContainer,
-                  foregroundColor: colors.onPrimaryContainer,
-                  child: Icon(option.tab.selectedIcon),
-                ),
-                const SizedBox(width: 14),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(option.tab.label, style: theme.textTheme.titleMedium),
-                      const SizedBox(height: 2),
-                      Text(option.subtitle, style: theme.textTheme.bodySmall),
-                    ],
+        for (var i = 0; i < _navigationOptions.length; i++) ...[
+          AnimatedFadeSlide(
+            index: 3 + i,
+            child: MentoraCard(
+              onTap: onNavigate != null
+                  ? () => onNavigate!(_navigationOptions[i].tab)
+                  : null,
+              child: Row(
+                children: [
+                  CircleAvatar(
+                    radius: 22,
+                    backgroundColor: colors.primaryContainer,
+                    foregroundColor: colors.onPrimaryContainer,
+                    child: Icon(_navigationOptions[i].tab.selectedIcon),
                   ),
-                ),
-                Icon(
-                  Icons.arrow_forward_ios_rounded,
-                  size: 16,
-                  color: colors.onSurfaceVariant,
-                ),
-              ],
+                  const SizedBox(width: 14),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          _navigationOptions[i].tab.label,
+                          style: theme.textTheme.titleMedium,
+                        ),
+                        const SizedBox(height: 2),
+                        Text(
+                          _navigationOptions[i].subtitle,
+                          style: theme.textTheme.bodySmall,
+                        ),
+                      ],
+                    ),
+                  ),
+                  Container(
+                    padding: const EdgeInsets.all(6),
+                    decoration: BoxDecoration(
+                      color: colors.surfaceContainerHighest,
+                      borderRadius: BorderRadius.circular(10),
+                    ),
+                    child: Icon(
+                      Icons.arrow_forward_ios_rounded,
+                      size: 14,
+                      color: colors.onSurfaceVariant,
+                    ),
+                  ),
+                ],
+              ),
             ),
           ),
           const SizedBox(height: 10),

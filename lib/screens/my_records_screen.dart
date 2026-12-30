@@ -5,6 +5,7 @@ import '../models/tutor_selection.dart';
 import '../routes/app_routes.dart';
 import '../services/external_url_launcher.dart';
 import '../services/mentora_service.dart';
+import '../widgets/animated_fade_slide.dart';
 import '../widgets/delete_tutor_dialog.dart';
 import '../widgets/empty_state_view.dart';
 import '../widgets/learning_record_card.dart';
@@ -129,21 +130,29 @@ class MyRecordsScreen extends StatelessWidget {
       key: const PageStorageKey<String>('my_records_screen'),
       padding: const EdgeInsets.all(16),
       children: [
-        SectionHeader(
-          title: 'My Records',
-          subtitle:
-              '${selections.length} saved selections • ${records.length} records',
+        AnimatedFadeSlide(
+          index: 0,
+          child: SectionHeader(
+            title: 'My Records',
+            subtitle:
+                '${selections.length} saved selections • ${records.length} records',
+            icon: Icons.history_edu_outlined,
+          ),
         ),
         const SizedBox(height: 18),
-        SectionHeader(
-          title: 'Saved Tutor Selections',
-          subtitle: 'Shortlisted tutors for informed decision-making',
-          trailing: onBrowseTutors != null
-              ? TextButton(
-                  onPressed: onBrowseTutors,
-                  child: const Text('Browse'),
-                )
-              : null,
+        AnimatedFadeSlide(
+          index: 1,
+          child: SectionHeader(
+            title: 'Saved Tutor Selections',
+            subtitle: 'Shortlisted tutors for informed decision-making',
+            icon: Icons.bookmark_added_outlined,
+            trailing: onBrowseTutors != null
+                ? TextButton(
+                    onPressed: onBrowseTutors,
+                    child: const Text('Browse'),
+                  )
+                : null,
+          ),
         ),
         const SizedBox(height: 10),
         if (selections.isEmpty)
@@ -158,15 +167,26 @@ class MyRecordsScreen extends StatelessWidget {
             ),
           )
         else
-          for (final selection in selections) ...[
-            SavedSelectionCard(
-              selection: selection,
-              onTap: activeService != null
-                  ? () => _openSelectedTutor(context, activeService, selection)
-                  : null,
-              onRemove: activeService != null
-                  ? () => _removeSelection(context, activeService, selection)
-                  : null,
+          for (var i = 0; i < selections.length; i++) ...[
+            AnimatedFadeSlide(
+              index: i + 2,
+              child: SavedSelectionCard(
+                selection: selections[i],
+                onTap: activeService != null
+                    ? () => _openSelectedTutor(
+                        context,
+                        activeService,
+                        selections[i],
+                      )
+                    : null,
+                onRemove: activeService != null
+                    ? () => _removeSelection(
+                        context,
+                        activeService,
+                        selections[i],
+                      )
+                    : null,
+              ),
             ),
             const SizedBox(height: 10),
           ],
@@ -174,6 +194,7 @@ class MyRecordsScreen extends StatelessWidget {
         SectionHeader(
           title: 'Learning & Decision Records',
           subtitle: 'Session logs and tutor decision notes',
+          icon: Icons.note_alt_outlined,
           trailing: FilledButton.tonalIcon(
             onPressed: () => _openRecordForm(context, activeService),
             icon: const Icon(Icons.add_rounded, size: 18),
@@ -193,18 +214,29 @@ class MyRecordsScreen extends StatelessWidget {
             ),
           )
         else
-          for (final record in records) ...[
-            LearningRecordCard(
-              record: record,
-              onTap: () => _openRecordDetail(context, activeService, record),
-              onEdit: () => _openRecordForm(
-                context,
-                activeService,
-                initialRecord: record,
+          for (var i = 0; i < records.length; i++) ...[
+            AnimatedFadeSlide(
+              index: i,
+              child: LearningRecordCard(
+                record: records[i],
+                onTap: () => _openRecordDetail(
+                  context,
+                  activeService,
+                  records[i],
+                ),
+                onEdit: () => _openRecordForm(
+                  context,
+                  activeService,
+                  initialRecord: records[i],
+                ),
+                onDelete: activeService != null
+                    ? () => _confirmDeleteRecord(
+                        context,
+                        activeService,
+                        records[i],
+                      )
+                    : null,
               ),
-              onDelete: activeService != null
-                  ? () => _confirmDeleteRecord(context, activeService, record)
-                  : null,
             ),
             const SizedBox(height: 10),
           ],

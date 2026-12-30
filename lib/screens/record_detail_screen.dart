@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../models/learning_record.dart';
 import '../routes/app_routes.dart';
 import '../services/mentora_service.dart';
+import '../widgets/animated_fade_slide.dart';
 import '../widgets/delete_tutor_dialog.dart';
 import '../widgets/mentora_card.dart';
 import '../widgets/section_header.dart';
@@ -99,78 +100,90 @@ class RecordDetailScreen extends StatelessWidget {
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
-          MentoraCard(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
-                  children: [
-                    Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 10,
-                        vertical: 4,
-                      ),
-                      decoration: BoxDecoration(
-                        color: isDecision
-                            ? colors.tertiaryContainer
-                            : colors.secondaryContainer,
-                        borderRadius: BorderRadius.circular(14),
-                      ),
-                      child: Text(
-                        current.type.label,
-                        style: theme.textTheme.labelMedium?.copyWith(
+          AnimatedFadeSlide(
+            index: 0,
+            child: MentoraCard(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    children: [
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 10,
+                          vertical: 4,
+                        ),
+                        decoration: BoxDecoration(
                           color: isDecision
-                              ? colors.onTertiaryContainer
-                              : colors.onSecondaryContainer,
+                              ? colors.tertiaryContainer
+                              : colors.secondaryContainer,
+                          borderRadius: BorderRadius.circular(14),
+                        ),
+                        child: Text(
+                          current.type.label,
+                          style: theme.textTheme.labelMedium?.copyWith(
+                            color: isDecision
+                                ? colors.onTertiaryContainer
+                                : colors.onSecondaryContainer,
+                          ),
                         ),
                       ),
-                    ),
-                    const SizedBox(width: 10),
-                    Text(
-                      formatShortDate(current.sessionDate),
-                      style: theme.textTheme.bodySmall,
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 12),
-                Text(current.displayTitle, style: theme.textTheme.headlineSmall),
-              ],
+                      const SizedBox(width: 10),
+                      Text(
+                        formatShortDate(current.sessionDate),
+                        style: theme.textTheme.bodySmall,
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 12),
+                  Text(
+                    current.displayTitle,
+                    style: theme.textTheme.headlineSmall,
+                  ),
+                ],
+              ),
             ),
           ),
           const SizedBox(height: 14),
-          MentoraCard(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                const SectionHeader(title: 'Session & Decision Details'),
-                const SizedBox(height: 12),
-                _buildDetailRow(
-                  context,
-                  label: 'Tutor',
-                  value: current.tutorName,
-                ),
-                _buildDetailRow(
-                  context,
-                  label: 'Subject',
-                  value: current.subject,
-                ),
-                if (current.durationMinutes > 0)
+          AnimatedFadeSlide(
+            index: 1,
+            child: MentoraCard(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const SectionHeader(
+                    title: 'Session & Decision Details',
+                    icon: Icons.info_outline_rounded,
+                  ),
+                  const SizedBox(height: 12),
                   _buildDetailRow(
                     context,
-                    label: 'Duration',
-                    value: '${current.durationMinutes} minutes',
+                    label: 'Tutor',
+                    value: current.tutorName,
                   ),
-                Text('Notes', style: theme.textTheme.labelMedium),
-                const SizedBox(height: 4),
-                Text(
-                  current.notes.trim().isNotEmpty
-                      ? current.notes
-                      : 'No notes recorded.',
-                  style: theme.textTheme.bodyMedium?.copyWith(
-                    color: colors.onSurfaceVariant,
+                  _buildDetailRow(
+                    context,
+                    label: 'Subject',
+                    value: current.subject,
                   ),
-                ),
-              ],
+                  if (current.durationMinutes > 0)
+                    _buildDetailRow(
+                      context,
+                      label: 'Duration',
+                      value: '${current.durationMinutes} minutes',
+                    ),
+                  Text('Notes', style: theme.textTheme.labelMedium),
+                  const SizedBox(height: 4),
+                  Text(
+                    current.notes.trim().isNotEmpty
+                        ? current.notes
+                        : 'No notes recorded.',
+                    style: theme.textTheme.bodyMedium?.copyWith(
+                      color: colors.onSurfaceVariant,
+                    ),
+                  ),
+                ],
+              ),
             ),
           ),
         ],

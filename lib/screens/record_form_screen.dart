@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../models/learning_record.dart';
 import '../services/mentora_service.dart';
 import '../utils/form_validators.dart';
+import '../widgets/animated_fade_slide.dart';
 import '../widgets/mentora_card.dart';
 import '../widgets/section_header.dart';
 
@@ -130,15 +131,21 @@ class _RecordFormScreenState extends State<RecordFormScreen> {
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
-          SectionHeader(
-            title: _isEditing
-                ? 'Update Record Details'
-                : 'New Learning or Decision Record',
-            subtitle:
-                'Track study sessions or document tutor selection decisions',
+          AnimatedFadeSlide(
+            index: 0,
+            child: SectionHeader(
+              title: _isEditing
+                  ? 'Update Record Details'
+                  : 'New Learning or Decision Record',
+              subtitle:
+                  'Track study sessions or document tutor selection decisions',
+              icon: _isEditing ? Icons.edit_note_rounded : Icons.note_add_outlined,
+            ),
           ),
           const SizedBox(height: 16),
-          MentoraCard(
+          AnimatedFadeSlide(
+            index: 1,
+            child: MentoraCard(
             child: Form(
               key: _formKey,
               autovalidateMode: AutovalidateMode.onUserInteraction,
@@ -303,6 +310,7 @@ class _RecordFormScreenState extends State<RecordFormScreen> {
               ),
             ),
           ),
+        ),
         ],
       ),
     );

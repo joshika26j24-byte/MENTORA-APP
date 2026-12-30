@@ -4,6 +4,7 @@ import '../models/tutor.dart';
 import '../routes/app_routes.dart';
 import '../services/external_url_launcher.dart';
 import '../services/mentora_service.dart';
+import '../widgets/animated_fade_slide.dart';
 import '../widgets/delete_tutor_dialog.dart';
 import '../widgets/empty_state_view.dart';
 import '../widgets/save_selection_dialog.dart';
@@ -131,6 +132,7 @@ class _TutorBoardScreenState extends State<TutorBoardScreen> {
             const SectionHeader(
               title: 'Tutor Board',
               subtitle: 'Browse available mentors and subjects',
+              icon: Icons.school_outlined,
             ),
             Expanded(
               child: EmptyStateView(
@@ -180,7 +182,11 @@ class _TutorBoardScreenState extends State<TutorBoardScreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              SectionHeader(title: 'Tutor Board', subtitle: subtitle),
+              SectionHeader(
+                title: 'Tutor Board',
+                subtitle: subtitle,
+                icon: Icons.school_outlined,
+              ),
               const SizedBox(height: 12),
               _buildSearchField(context),
               const SizedBox(height: 12),
@@ -213,20 +219,23 @@ class _TutorBoardScreenState extends State<TutorBoardScreen> {
                       const SizedBox(height: 12),
                   itemBuilder: (context, index) {
                     final tutor = tutors[index];
-                    return TutorProfileCard(
-                      tutor: tutor,
-                      isSelected: activeService.isTutorSelected(tutor.id),
-                      onTap: () => Navigator.of(context).push(
-                        AppRoutes.smoothRoute<void>(
-                          TutorProfileScreen(
-                            tutor: tutor,
-                            service: activeService,
-                            urlLauncher: widget.urlLauncher,
+                    return AnimatedFadeSlide(
+                      index: index,
+                      child: TutorProfileCard(
+                        tutor: tutor,
+                        isSelected: activeService.isTutorSelected(tutor.id),
+                        onTap: () => Navigator.of(context).push(
+                          AppRoutes.smoothRoute<void>(
+                            TutorProfileScreen(
+                              tutor: tutor,
+                              service: activeService,
+                              urlLauncher: widget.urlLauncher,
+                            ),
                           ),
                         ),
+                        onToggleSelect: () => _toggleSelection(context, tutor),
+                        onDelete: () => _confirmDelete(context, tutor),
                       ),
-                      onToggleSelect: () => _toggleSelection(context, tutor),
-                      onDelete: () => _confirmDelete(context, tutor),
                     );
                   },
                 ),

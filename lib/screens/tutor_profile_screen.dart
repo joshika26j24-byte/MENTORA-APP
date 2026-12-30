@@ -7,6 +7,7 @@ import '../routes/app_routes.dart';
 import '../services/external_url_launcher.dart';
 import '../services/mentora_service.dart';
 import '../utils/form_validators.dart';
+import '../widgets/animated_fade_slide.dart';
 import '../widgets/delete_tutor_dialog.dart';
 import '../widgets/mentora_card.dart';
 import '../widgets/save_selection_dialog.dart';
@@ -259,7 +260,10 @@ class _TutorProfileScreenState extends State<TutorProfileScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const SectionHeader(title: 'Tutor Information'),
+          const SectionHeader(
+            title: 'Tutor Information',
+            icon: Icons.info_outline_rounded,
+          ),
           const SizedBox(height: 12),
           Text('Subject', style: theme.textTheme.labelMedium),
           const SizedBox(height: 4),
@@ -292,6 +296,7 @@ class _TutorProfileScreenState extends State<TutorProfileScreen> {
             const SectionHeader(
               title: 'Lesson Video URL',
               subtitle: 'Edit, paste, delete, save, or open the video link',
+              icon: Icons.ondemand_video_outlined,
             ),
             const SizedBox(height: 14),
             TextFormField(
@@ -444,13 +449,13 @@ class _TutorProfileScreenState extends State<TutorProfileScreen> {
     return ListView(
       padding: const EdgeInsets.all(16),
       children: [
-        _buildHeaderCard(context, tutor),
+        AnimatedFadeSlide(index: 0, child: _buildHeaderCard(context, tutor)),
         const SizedBox(height: 14),
-        _buildDetailsCard(context, tutor),
+        AnimatedFadeSlide(index: 1, child: _buildDetailsCard(context, tutor)),
         const SizedBox(height: 14),
-        _buildSelectionCard(context, tutor),
+        AnimatedFadeSlide(index: 2, child: _buildSelectionCard(context, tutor)),
         const SizedBox(height: 14),
-        _buildVideoCard(context),
+        AnimatedFadeSlide(index: 3, child: _buildVideoCard(context)),
       ],
     );
   }

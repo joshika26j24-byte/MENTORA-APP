@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../models/tutor.dart';
 import '../services/mentora_service.dart';
+import '../widgets/animated_fade_slide.dart';
 import '../widgets/section_header.dart';
 import '../widgets/tutor_form.dart';
 
@@ -42,16 +43,23 @@ class EditTutorScreen extends StatelessWidget {
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
-          SectionHeader(
-            title: 'Update Tutor Details',
-            subtitle: 'Modify information or video URL for ${tutor.name}',
+          AnimatedFadeSlide(
+            index: 0,
+            child: SectionHeader(
+              title: 'Update Tutor Details',
+              subtitle: 'Modify information or video URL for ${tutor.name}',
+              icon: Icons.edit_note_rounded,
+            ),
           ),
           const SizedBox(height: 16),
-          TutorForm(
-            initialTutor: tutor,
-            submitLabel: 'Save Changes',
-            submitIcon: Icons.save_outlined,
-            onSubmit: (data) => _handleSave(context, data),
+          AnimatedFadeSlide(
+            index: 1,
+            child: TutorForm(
+              initialTutor: tutor,
+              submitLabel: 'Save Changes',
+              submitIcon: Icons.save_outlined,
+              onSubmit: (data) => _handleSave(context, data),
+            ),
           ),
         ],
       ),
