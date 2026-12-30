@@ -31,6 +31,7 @@ class SavedSelectionCard extends StatelessWidget {
 
     return MentoraCard(
       onTap: onTap,
+      borderColor: colors.primary.withValues(alpha: 0.3),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -73,13 +74,21 @@ class SavedSelectionCard extends StatelessWidget {
             ],
           ),
           const SizedBox(height: 10),
-          Text(
-            hasNote ? selection.decisionNote : selection.description,
-            style: theme.textTheme.bodyMedium?.copyWith(
-              color: hasNote ? colors.onSurface : colors.onSurfaceVariant,
+          Container(
+            width: double.infinity,
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+            decoration: BoxDecoration(
+              color: colors.surfaceContainerHighest.withValues(alpha: 0.65),
+              borderRadius: BorderRadius.circular(10),
             ),
-            maxLines: 2,
-            overflow: TextOverflow.ellipsis,
+            child: Text(
+              hasNote ? selection.decisionNote : selection.description,
+              style: theme.textTheme.bodyMedium?.copyWith(
+                color: hasNote ? colors.onSurface : colors.onSurfaceVariant,
+              ),
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+            ),
           ),
         ],
       ),

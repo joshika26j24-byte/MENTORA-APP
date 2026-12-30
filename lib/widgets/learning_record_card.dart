@@ -50,13 +50,28 @@ class LearningRecordCard extends StatelessWidget {
                       : colors.secondaryContainer,
                   borderRadius: BorderRadius.circular(14),
                 ),
-                child: Text(
-                  record.type.label,
-                  style: theme.textTheme.labelMedium?.copyWith(
-                    color: isDecision
-                        ? colors.onTertiaryContainer
-                        : colors.onSecondaryContainer,
-                  ),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Icon(
+                      isDecision
+                          ? Icons.fact_check_outlined
+                          : Icons.menu_book_outlined,
+                      size: 13,
+                      color: isDecision
+                          ? colors.onTertiaryContainer
+                          : colors.onSecondaryContainer,
+                    ),
+                    const SizedBox(width: 4),
+                    Text(
+                      record.type.label,
+                      style: theme.textTheme.labelMedium?.copyWith(
+                        color: isDecision
+                            ? colors.onTertiaryContainer
+                            : colors.onSecondaryContainer,
+                      ),
+                    ),
+                  ],
                 ),
               ),
               const SizedBox(width: 8),
@@ -92,14 +107,55 @@ class LearningRecordCard extends StatelessWidget {
             overflow: TextOverflow.ellipsis,
           ),
           const SizedBox(height: 4),
-          Text(
-            record.durationMinutes > 0
-                ? '${record.tutorName} • ${record.subject} • ${record.durationMinutes} min'
-                : '${record.tutorName} • ${record.subject}',
-            style: theme.textTheme.bodySmall,
+          Wrap(
+            spacing: 10,
+            runSpacing: 4,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            children: [
+              Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Icon(
+                    Icons.person_outline_rounded,
+                    size: 14,
+                    color: colors.onSurfaceVariant,
+                  ),
+                  const SizedBox(width: 4),
+                  Text(record.tutorName, style: theme.textTheme.bodySmall),
+                ],
+              ),
+              Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Icon(
+                    Icons.school_outlined,
+                    size: 14,
+                    color: colors.onSurfaceVariant,
+                  ),
+                  const SizedBox(width: 4),
+                  Text(record.subject, style: theme.textTheme.bodySmall),
+                ],
+              ),
+              if (record.durationMinutes > 0)
+                Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Icon(
+                      Icons.schedule_outlined,
+                      size: 14,
+                      color: colors.onSurfaceVariant,
+                    ),
+                    const SizedBox(width: 4),
+                    Text(
+                      '${record.durationMinutes} min',
+                      style: theme.textTheme.bodySmall,
+                    ),
+                  ],
+                ),
+            ],
           ),
           if (record.notes.trim().isNotEmpty) ...[
-            const SizedBox(height: 8),
+            const SizedBox(height: 10),
             Text(
               record.notes,
               style: theme.textTheme.bodyMedium?.copyWith(

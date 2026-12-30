@@ -41,8 +41,19 @@ class TutorSummaryCard extends StatelessWidget {
         children: [
           Row(
             children: [
-              Icon(Icons.analytics_outlined, color: colors.primary, size: 22),
-              const SizedBox(width: 8),
+              Container(
+                padding: const EdgeInsets.all(8),
+                decoration: BoxDecoration(
+                  color: colors.primaryContainer,
+                  borderRadius: BorderRadius.circular(10),
+                ),
+                child: Icon(
+                  Icons.analytics_outlined,
+                  color: colors.onPrimaryContainer,
+                  size: 20,
+                ),
+              ),
+              const SizedBox(width: 10),
               Expanded(
                 child: Text(
                   'Tutor Board Summary',
@@ -50,13 +61,14 @@ class TutorSummaryCard extends StatelessWidget {
                 ),
               ),
               if (onViewBoard != null)
-                TextButton(
+                TextButton.icon(
                   onPressed: onViewBoard,
-                  child: const Text('View Board'),
+                  icon: const Icon(Icons.arrow_forward_rounded, size: 16),
+                  label: const Text('View Board'),
                 ),
             ],
           ),
-          const SizedBox(height: 12),
+          const SizedBox(height: 14),
           Row(
             children: [
               Expanded(
@@ -103,12 +115,26 @@ class TutorSummaryCard extends StatelessWidget {
                       decoration: BoxDecoration(
                         color: colors.surfaceContainerHighest,
                         borderRadius: BorderRadius.circular(20),
-                      ),
-                      child: Text(
-                        subject,
-                        style: theme.textTheme.labelMedium?.copyWith(
-                          color: colors.onSurface,
+                        border: Border.all(
+                          color: colors.outlineVariant.withValues(alpha: 0.6),
                         ),
+                      ),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Icon(
+                            Icons.auto_stories_outlined,
+                            size: 13,
+                            color: colors.secondary,
+                          ),
+                          const SizedBox(width: 5),
+                          Text(
+                            subject,
+                            style: theme.textTheme.labelMedium?.copyWith(
+                              color: colors.onSurface,
+                            ),
+                          ),
+                        ],
                       ),
                     ),
                   )
@@ -142,14 +168,24 @@ class _SummaryMetricTile extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 12),
       decoration: BoxDecoration(
-        color: colors.surfaceContainerHighest.withValues(alpha: 0.65),
-        borderRadius: BorderRadius.circular(12),
+        color: colors.surfaceContainerHighest.withValues(alpha: 0.72),
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(
+          color: colors.outlineVariant.withValues(alpha: 0.5),
+        ),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Icon(icon, size: 18, color: tint),
-          const SizedBox(height: 6),
+          Container(
+            padding: const EdgeInsets.all(6),
+            decoration: BoxDecoration(
+              color: tint.withValues(alpha: 0.14),
+              borderRadius: BorderRadius.circular(8),
+            ),
+            child: Icon(icon, size: 16, color: tint),
+          ),
+          const SizedBox(height: 8),
           Text(
             value,
             style: theme.textTheme.titleLarge?.copyWith(color: colors.onSurface),

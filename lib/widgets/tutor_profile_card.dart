@@ -38,6 +38,9 @@ class TutorProfileCard extends StatelessWidget {
 
     return MentoraCard(
       onTap: onTap,
+      borderColor: isSelected
+          ? colors.primary.withValues(alpha: 0.45)
+          : colors.outlineVariant,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -52,6 +55,7 @@ class TutorProfileCard extends StatelessWidget {
                   tutor.initials,
                   style: theme.textTheme.titleMedium?.copyWith(
                     color: colors.onPrimaryContainer,
+                    fontWeight: FontWeight.w700,
                   ),
                 ),
               ),
@@ -66,7 +70,7 @@ class TutorProfileCard extends StatelessWidget {
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                     ),
-                    const SizedBox(height: 4),
+                    const SizedBox(height: 5),
                     Wrap(
                       spacing: 8,
                       runSpacing: 4,
@@ -81,11 +85,22 @@ class TutorProfileCard extends StatelessWidget {
                             color: colors.secondaryContainer,
                             borderRadius: BorderRadius.circular(16),
                           ),
-                          child: Text(
-                            tutor.subject,
-                            style: theme.textTheme.labelMedium?.copyWith(
-                              color: colors.onSecondaryContainer,
-                            ),
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Icon(
+                                Icons.menu_book_outlined,
+                                size: 12,
+                                color: colors.onSecondaryContainer,
+                              ),
+                              const SizedBox(width: 4),
+                              Text(
+                                tutor.subject,
+                                style: theme.textTheme.labelMedium?.copyWith(
+                                  color: colors.onSecondaryContainer,
+                                ),
+                              ),
+                            ],
                           ),
                         ),
                         if (tutor.experienceYears > 0)
@@ -154,24 +169,34 @@ class TutorProfileCard extends StatelessWidget {
             overflow: TextOverflow.ellipsis,
           ),
           const SizedBox(height: 12),
-          Row(
-            children: [
-              Icon(
-                hasVideo
-                    ? Icons.ondemand_video_outlined
-                    : Icons.video_call_outlined,
-                size: 16,
-                color: hasVideo ? colors.primary : colors.onSurfaceVariant,
-              ),
-              const SizedBox(width: 6),
-              Text(
-                hasVideo ? 'Video lesson linked' : 'No video URL yet',
-                style: theme.textTheme.bodySmall?.copyWith(
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+            decoration: BoxDecoration(
+              color: hasVideo
+                  ? colors.primaryContainer.withValues(alpha: 0.45)
+                  : colors.surfaceContainerHighest.withValues(alpha: 0.7),
+              borderRadius: BorderRadius.circular(10),
+            ),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Icon(
+                  hasVideo
+                      ? Icons.ondemand_video_rounded
+                      : Icons.video_call_outlined,
+                  size: 16,
                   color: hasVideo ? colors.primary : colors.onSurfaceVariant,
-                  fontWeight: hasVideo ? FontWeight.w600 : FontWeight.w400,
                 ),
-              ),
-            ],
+                const SizedBox(width: 6),
+                Text(
+                  hasVideo ? 'Video lesson linked' : 'No video URL yet',
+                  style: theme.textTheme.bodySmall?.copyWith(
+                    color: hasVideo ? colors.primary : colors.onSurfaceVariant,
+                    fontWeight: hasVideo ? FontWeight.w600 : FontWeight.w400,
+                  ),
+                ),
+              ],
+            ),
           ),
         ],
       ),
