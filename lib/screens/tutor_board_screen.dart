@@ -6,6 +6,7 @@ import '../services/external_url_launcher.dart';
 import '../services/mentora_service.dart';
 import '../widgets/delete_tutor_dialog.dart';
 import '../widgets/empty_state_view.dart';
+import '../widgets/save_selection_dialog.dart';
 import '../widgets/section_header.dart';
 import '../widgets/subject_filter_bar.dart';
 import '../widgets/tutor_profile_card.dart';
@@ -71,6 +72,30 @@ class _TutorBoardScreenState extends State<TutorBoardScreen> {
     widget.service?.deleteTutor(tutor.id);
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(content: Text('${tutor.name} deleted')),
+    );
+  }
+
+  Future<void> _toggleSelection(BuildContext context, Tutor tutor) async {
+    final service = widget.service;
+    if (service == null) return;
+
+    if (service.isTutorSelected(tutor.id)) {
+      service.removeTutorSelection(tutor.id);
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('${tutor.name} removed from saved selections')),
+      );
+      return;
+    }
+
+    final note = await showSaveSelectionDialog(
+      context,
+      tutorName: tutor.name,
+    );
+    if (note == null || !context.mounted) return;
+
+    service.saveTutorSelection(tutor, decisionNote: note);
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text('${tutor.name} saved to My Records')),
     );
   }
 
@@ -190,6 +215,7 @@ class _TutorBoardScreenState extends State<TutorBoardScreen> {
                     final tutor = tutors[index];
                     return TutorProfileCard(
                       tutor: tutor,
+                      isSelected: activeService.isTutorSelected(tutor.id),
                       onTap: () => Navigator.of(context).push(
                         AppRoutes.smoothRoute<void>(
                           TutorProfileScreen(
@@ -199,6 +225,7 @@ class _TutorBoardScreenState extends State<TutorBoardScreen> {
                           ),
                         ),
                       ),
+                      onToggleSelect: () => _toggleSelection(context, tutor),
                       onDelete: () => _confirmDelete(context, tutor),
                     );
                   },

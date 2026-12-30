@@ -708,4 +708,64 @@ void main() {
       findsOneWidget,
     );
   });
+
+  testWidgets('Users can select and save tutors with decision notes persistently', (
+    WidgetTester tester,
+  ) async {
+    SharedPreferences.setMockInitialValues({});
+    final service = await MentoraService.create();
+
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: AppTheme.light,
+        home: MainShell(
+          initialTab: AppTab.tutorBoard,
+          service: service,
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byTooltip('Save selection for Dr. Ananya Rao'));
+    await tester.pumpAndSettle();
+    expect(find.text('Save Tutor Selection'), findsOneWidget);
+
+    await tester.enterText(
+      find.widgetWithText(TextField, 'Decision Note (optional)'),
+      'Strong calculus exam walkthroughs',
+    );
+    await tester.tap(find.text('Save Selection'));
+    await tester.pumpAndSettle();
+
+    expect(service.isTutorSelected('tutor-1'), isTrue);
+    expect(find.text('Selected'), findsOneWidget);
+
+    final restarted = await MentoraService.create();
+    expect(restarted.isTutorSelected('tutor-1'), isTrue);
+    expect(
+      restarted.selectionForTutor('tutor-1')?.decisionNote,
+      'Strong calculus exam walkthroughs',
+    );
+
+    await tester.tap(find.text('Dr. Ananya Rao'));
+    await tester.pumpAndSettle();
+    final profileScrollable = find
+        .descendant(
+          of: find.byType(TutorProfileScreen),
+          matching: find.byType(Scrollable),
+        )
+        .first;
+    final removeButton = find.text('Remove');
+    await tester.scrollUntilVisible(
+      removeButton,
+      200,
+      scrollable: profileScrollable,
+    );
+    await tester.ensureVisible(removeButton);
+    await tester.pumpAndSettle();
+    await tester.tap(removeButton);
+    await tester.pumpAndSettle();
+
+    expect(service.isTutorSelected('tutor-1'), isFalse);
+  });
 }

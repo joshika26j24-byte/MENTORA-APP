@@ -2,12 +2,14 @@ import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../models/tutor.dart';
+import '../models/tutor_selection.dart';
 import '../routes/app_routes.dart';
 import '../services/external_url_launcher.dart';
 import '../services/mentora_service.dart';
 import '../utils/form_validators.dart';
 import '../widgets/delete_tutor_dialog.dart';
 import '../widgets/mentora_card.dart';
+import '../widgets/save_selection_dialog.dart';
 import '../widgets/section_header.dart';
 import 'edit_tutor_screen.dart';
 
@@ -141,6 +143,29 @@ class _TutorProfileScreenState extends State<TutorProfileScreen> {
       SnackBar(content: Text('${tutor.name} deleted')),
     );
     Navigator.of(context).pop();
+  }
+
+  Future<void> _saveSelection(
+    Tutor tutor,
+    TutorSelection? existingSelection,
+  ) async {
+    final note = await showSaveSelectionDialog(
+      context,
+      tutorName: tutor.name,
+      initialNote: existingSelection?.decisionNote ?? '',
+    );
+    if (note == null || !mounted) return;
+    widget.service?.saveTutorSelection(tutor, decisionNote: note);
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text('${tutor.name} saved to My Records')),
+    );
+  }
+
+  void _removeSelection(Tutor tutor) {
+    widget.service?.removeTutorSelection(tutor.id);
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text('${tutor.name} removed from saved selections')),
+    );
   }
 
   Widget _buildHeaderCard(BuildContext context, Tutor tutor) {
@@ -345,6 +370,76 @@ class _TutorProfileScreenState extends State<TutorProfileScreen> {
     );
   }
 
+  Widget _buildSelectionCard(BuildContext context, Tutor tutor) {
+    final theme = Theme.of(context);
+    final colors = theme.colorScheme;
+    final selection = widget.service?.selectionForTutor(tutor.id);
+    final isSelected = selection != null;
+
+    return MentoraCard(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          SectionHeader(
+            title: 'Decision Selection',
+            subtitle: isSelected
+                ? 'Saved to My Records for comparison'
+                : 'Save this tutor to review when deciding',
+            trailing: Icon(
+              isSelected
+                  ? Icons.bookmark_added_rounded
+                  : Icons.bookmark_border_rounded,
+              color: isSelected ? colors.primary : colors.onSurfaceVariant,
+            ),
+          ),
+          if (isSelected && selection.decisionNote.isNotEmpty) ...[
+            const SizedBox(height: 10),
+            Container(
+              width: double.infinity,
+              padding: const EdgeInsets.all(12),
+              decoration: BoxDecoration(
+                color: colors.surfaceContainerHighest,
+                borderRadius: BorderRadius.circular(12),
+              ),
+              child: Text(
+                selection.decisionNote,
+                style: theme.textTheme.bodyMedium,
+              ),
+            ),
+          ],
+          const SizedBox(height: 14),
+          Row(
+            children: [
+              Expanded(
+                child: FilledButton.tonalIcon(
+                  onPressed: widget.service != null
+                      ? () => _saveSelection(tutor, selection)
+                      : null,
+                  icon: Icon(
+                    isSelected
+                        ? Icons.edit_note_rounded
+                        : Icons.bookmark_add_outlined,
+                  ),
+                  label: Text(
+                    isSelected ? 'Edit Selection Note' : 'Save Selection',
+                  ),
+                ),
+              ),
+              if (isSelected) ...[
+                const SizedBox(width: 10),
+                OutlinedButton.icon(
+                  onPressed: () => _removeSelection(tutor),
+                  icon: const Icon(Icons.bookmark_remove_outlined),
+                  label: const Text('Remove'),
+                ),
+              ],
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+
   Widget _buildProfileBody(BuildContext context, Tutor tutor) {
     return ListView(
       padding: const EdgeInsets.all(16),
@@ -352,6 +447,8 @@ class _TutorProfileScreenState extends State<TutorProfileScreen> {
         _buildHeaderCard(context, tutor),
         const SizedBox(height: 14),
         _buildDetailsCard(context, tutor),
+        const SizedBox(height: 14),
+        _buildSelectionCard(context, tutor),
         const SizedBox(height: 14),
         _buildVideoCard(context),
       ],

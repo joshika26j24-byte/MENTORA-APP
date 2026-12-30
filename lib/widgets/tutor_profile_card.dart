@@ -9,15 +9,23 @@ class TutorProfileCard extends StatelessWidget {
   const TutorProfileCard({
     super.key,
     required this.tutor,
+    this.isSelected = false,
     this.onTap,
+    this.onToggleSelect,
     this.onDelete,
   });
 
   /// Tutor data rendered by this card.
   final Tutor tutor;
 
+  /// Whether this tutor is saved in the learner's selections.
+  final bool isSelected;
+
   /// Callback invoked when the card is tapped.
   final VoidCallback? onTap;
+
+  /// Optional callback invoked when the selection bookmark button is tapped.
+  final VoidCallback? onToggleSelect;
 
   /// Optional callback invoked when the card's delete button is pressed.
   final VoidCallback? onDelete;
@@ -85,11 +93,42 @@ class TutorProfileCard extends StatelessWidget {
                             '${tutor.experienceYears} yrs exp',
                             style: theme.textTheme.bodySmall,
                           ),
+                        if (isSelected)
+                          Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 8,
+                              vertical: 2,
+                            ),
+                            decoration: BoxDecoration(
+                              color: colors.primaryContainer,
+                              borderRadius: BorderRadius.circular(12),
+                            ),
+                            child: Text(
+                              'Selected',
+                              style: theme.textTheme.labelMedium?.copyWith(
+                                color: colors.onPrimaryContainer,
+                              ),
+                            ),
+                          ),
                       ],
                     ),
                   ],
                 ),
               ),
+              if (onToggleSelect != null)
+                IconButton(
+                  tooltip: isSelected
+                      ? 'Remove selection for ${tutor.name}'
+                      : 'Save selection for ${tutor.name}',
+                  onPressed: onToggleSelect,
+                  icon: Icon(
+                    isSelected
+                        ? Icons.bookmark_rounded
+                        : Icons.bookmark_border_rounded,
+                    color:
+                        isSelected ? colors.primary : colors.onSurfaceVariant,
+                  ),
+                ),
               if (onDelete != null)
                 IconButton(
                   tooltip: 'Delete ${tutor.name}',
