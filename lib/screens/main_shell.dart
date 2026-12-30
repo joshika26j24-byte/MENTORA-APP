@@ -50,6 +50,7 @@ class _MainShellState extends State<MainShell> {
           onNavigate: _selectTab,
         ),
       AppTab.tutorBoard => TutorBoardScreen(
+          service: _service,
           onAddTutor: () => _selectTab(AppTab.addTutor),
         ),
       AppTab.addTutor => const AddTutorScreen(),

@@ -5,12 +5,15 @@ import 'package:mentora/app.dart';
 import 'package:mentora/routes/app_routes.dart';
 import 'package:mentora/screens/add_tutor_screen.dart';
 import 'package:mentora/screens/home_screen.dart';
+import 'package:mentora/screens/main_shell.dart';
 import 'package:mentora/screens/my_records_screen.dart';
 import 'package:mentora/screens/splash_screen.dart';
 import 'package:mentora/screens/tutor_board_screen.dart';
+import 'package:mentora/services/mentora_service.dart';
 import 'package:mentora/theme/app_colors.dart';
 import 'package:mentora/theme/app_theme.dart';
 import 'package:mentora/widgets/mentora_logo.dart';
+import 'package:mentora/widgets/tutor_profile_card.dart';
 import 'package:mentora/widgets/tutor_summary_card.dart';
 
 Future<void> _pumpAppPastSplash(WidgetTester tester) async {
@@ -72,7 +75,8 @@ void main() {
     );
     await tester.pumpAndSettle();
     expect(find.byType(TutorBoardScreen), findsOneWidget);
-    expect(find.byType(HomeScreen), findsNothing);
+    expect(find.byType(TutorProfileCard), findsWidgets);
+    expect(find.text('Dr. Ananya Rao'), findsOneWidget);
 
     await tester.tap(
       find.descendant(
@@ -102,7 +106,7 @@ void main() {
     expect(find.byType(HomeScreen), findsOneWidget);
   });
 
-  testWidgets('Quick navigation and named routes navigate smoothly', (
+  testWidgets('Quick navigation, empty board action, and named routes work', (
     WidgetTester tester,
   ) async {
     await _pumpAppPastSplash(tester);
@@ -112,14 +116,26 @@ void main() {
     await tester.tap(boardShortcut);
     await tester.pumpAndSettle();
     expect(find.byType(TutorBoardScreen), findsOneWidget);
+    expect(find.text('Prof. Vikram Menon'), findsOneWidget);
+
+    final BuildContext context = tester.element(find.byType(TutorBoardScreen));
+    Navigator.of(context).pushNamed(AppTab.myRecords.routeName);
+    await tester.pumpAndSettle();
+    expect(find.byType(MyRecordsScreen), findsOneWidget);
+
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: AppTheme.light,
+        home: MainShell(
+          initialTab: AppTab.tutorBoard,
+          service: MentoraService(initialTutors: const []),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
 
     await tester.tap(find.text('Register Tutor'));
     await tester.pumpAndSettle();
     expect(find.byType(AddTutorScreen), findsOneWidget);
-
-    final BuildContext context = tester.element(find.byType(AddTutorScreen));
-    Navigator.of(context).pushNamed(AppTab.myRecords.routeName);
-    await tester.pumpAndSettle();
-    expect(find.byType(MyRecordsScreen), findsOneWidget);
   });
 }
