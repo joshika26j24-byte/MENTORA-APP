@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../models/tutor.dart';
+import '../models/tutor_selection.dart';
 
 /// Persists Mentora application data locally using [SharedPreferences].
 class MentoraStorage {
@@ -11,6 +12,9 @@ class MentoraStorage {
 
   /// Preference key storing serialized tutor profiles.
   static const String tutorsKey = 'mentora_tutors_v1';
+
+  /// Preference key storing serialized saved tutor selections.
+  static const String selectionsKey = 'mentora_selections_v1';
 
   final SharedPreferences _prefs;
 
@@ -33,6 +37,19 @@ class MentoraStorage {
     return writeJsonList(
       tutorsKey,
       tutors.map((tutor) => tutor.toJson()).toList(),
+    );
+  }
+
+  /// Loads persisted tutor selections.
+  List<TutorSelection> loadSelections() {
+    return readJsonList(selectionsKey).map(TutorSelection.fromJson).toList();
+  }
+
+  /// Persists the provided [selections] list locally.
+  Future<void> saveSelections(List<TutorSelection> selections) {
+    return writeJsonList(
+      selectionsKey,
+      selections.map((selection) => selection.toJson()).toList(),
     );
   }
 

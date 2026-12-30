@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../models/learning_record.dart';
 import '../models/tutor.dart';
+import '../models/tutor_selection.dart';
 import 'mentora_storage.dart';
 
 /// Manages tutor profiles and learner records for the application.
@@ -64,9 +65,10 @@ class MentoraService extends ChangeNotifier {
   /// Optional persistent storage backend.
   final MentoraStorage? storage;
   final List<Tutor> _tutors;
+  final List<TutorSelection> _selections = [];
   final List<LearningRecord> _records = [];
 
-  /// Loads persisted tutors from storage, seeding defaults on first launch.
+  /// Loads persisted tutors and selections from storage.
   Future<void> loadFromStorage() async {
     final activeStorage = storage;
     if (activeStorage == null) return;
@@ -78,6 +80,10 @@ class MentoraService extends ChangeNotifier {
     } else {
       await activeStorage.saveTutors(_tutors);
     }
+
+    _selections
+      ..clear()
+      ..addAll(activeStorage.loadSelections());
     notifyListeners();
   }
 
@@ -87,8 +93,17 @@ class MentoraService extends ChangeNotifier {
     unawaited(activeStorage.saveTutors(_tutors));
   }
 
+  void _persistSelections() {
+    final activeStorage = storage;
+    if (activeStorage == null) return;
+    unawaited(activeStorage.saveSelections(_selections));
+  }
+
   /// Unmodifiable list of registered tutors.
   List<Tutor> get tutors => List.unmodifiable(_tutors);
+
+  /// Unmodifiable list of saved tutor selections.
+  List<TutorSelection> get savedSelections => List.unmodifiable(_selections);
 
   /// Unmodifiable list of saved learning records.
   List<LearningRecord> get records => List.unmodifiable(_records);
@@ -155,6 +170,7 @@ class MentoraService extends ChangeNotifier {
     final index = _tutors.indexWhere((tutor) => tutor.id == updatedTutor.id);
     if (index == -1) return;
     _tutors[index] = updatedTutor;
+    _syncSelectionSnapshot(updatedTutor);
     _persistTutors();
     notifyListeners();
   }
@@ -163,9 +179,84 @@ class MentoraService extends ChangeNotifier {
   void updateTutorVideoUrl(String tutorId, String videoUrl) {
     final index = _tutors.indexWhere((tutor) => tutor.id == tutorId);
     if (index == -1) return;
-    _tutors[index] = _tutors[index].copyWith(videoUrl: videoUrl.trim());
+    final updated = _tutors[index].copyWith(videoUrl: videoUrl.trim());
+    _tutors[index] = updated;
+    _syncSelectionSnapshot(updated);
     _persistTutors();
     notifyListeners();
+  }
+
+  void _syncSelectionSnapshot(Tutor tutor) {
+    final selectionIndex = _selections.indexWhere(
+      (selection) => selection.tutorId == tutor.id,
+    );
+    if (selectionIndex == -1) return;
+    _selections[selectionIndex] = _selections[selectionIndex].copyWith(
+      tutorName: tutor.name,
+      subject: tutor.subject,
+      description: tutor.description,
+      videoUrl: tutor.videoUrl,
+    );
+    _persistSelections();
+  }
+
+  /// Returns whether [tutorId] is currently saved in [savedSelections].
+  bool isTutorSelected(String tutorId) =>
+      _selections.any((selection) => selection.tutorId == tutorId);
+
+  /// Returns the saved selection for [tutorId], or `null` if not saved.
+  TutorSelection? selectionForTutor(String tutorId) {
+    for (final selection in _selections) {
+      if (selection.tutorId == tutorId) return selection;
+    }
+    return null;
+  }
+
+  /// Saves or updates a [TutorSelection] for [tutor] with an optional [decisionNote].
+  void saveTutorSelection(Tutor tutor, {String decisionNote = ''}) {
+    final trimmedNote = decisionNote.trim();
+    final existingIndex = _selections.indexWhere(
+      (selection) => selection.tutorId == tutor.id,
+    );
+
+    if (existingIndex != -1) {
+      _selections[existingIndex] = _selections[existingIndex].copyWith(
+        tutorName: tutor.name,
+        subject: tutor.subject,
+        description: tutor.description,
+        videoUrl: tutor.videoUrl,
+        decisionNote: trimmedNote,
+        selectedAt: DateTime.now(),
+      );
+    } else {
+      _selections.insert(
+        0,
+        TutorSelection(
+          id: 'sel-${DateTime.now().microsecondsSinceEpoch}',
+          tutorId: tutor.id,
+          tutorName: tutor.name,
+          subject: tutor.subject,
+          description: tutor.description,
+          videoUrl: tutor.videoUrl,
+          decisionNote: trimmedNote,
+          selectedAt: DateTime.now(),
+        ),
+      );
+    }
+    _persistSelections();
+    notifyListeners();
+  }
+
+  /// Removes a saved selection matching [tutorId] and returns `true` if removed.
+  bool removeTutorSelection(String tutorId) {
+    final initialLength = _selections.length;
+    _selections.removeWhere((selection) => selection.tutorId == tutorId);
+    final removed = _selections.length != initialLength;
+    if (removed) {
+      _persistSelections();
+      notifyListeners();
+    }
+    return removed;
   }
 
   /// Removes the tutor matching [tutorId], persists, and returns `true` if removed.
