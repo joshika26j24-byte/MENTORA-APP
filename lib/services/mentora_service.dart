@@ -182,9 +182,19 @@ class MentoraService extends ChangeNotifier {
   /// Total number of tutors currently on the board.
   int get totalTutors => _tutors.length;
 
-  /// Distinct subjects covered across registered tutors.
-  List<String> get distinctSubjects =>
-      _tutors.map((tutor) => tutor.subject).toSet().toList();
+  /// Distinct non-empty subjects covered across registered tutors (case-insensitive).
+  List<String> get distinctSubjects {
+    final seen = <String>{};
+    final result = <String>[];
+    for (final tutor in _tutors) {
+      final trimmed = tutor.subject.trim();
+      if (trimmed.isEmpty) continue;
+      if (seen.add(trimmed.toLowerCase())) {
+        result.add(trimmed);
+      }
+    }
+    return result;
+  }
 
   /// Number of tutors that have an intro or lesson video URL configured.
   int get tutorsWithVideoCount =>

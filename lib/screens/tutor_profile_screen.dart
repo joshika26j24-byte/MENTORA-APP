@@ -64,6 +64,12 @@ class _TutorProfileScreenState extends State<TutorProfileScreen> {
     super.dispose();
   }
 
+  void _showSnackBar(String message) {
+    ScaffoldMessenger.of(context)
+      ..clearSnackBars()
+      ..showSnackBar(SnackBar(content: Text(message)));
+  }
+
   void _saveVideoUrl() {
     if (!(_formKey.currentState?.validate() ?? false)) return;
     final trimmed = _videoUrlController.text.trim();
@@ -71,13 +77,7 @@ class _TutorProfileScreenState extends State<TutorProfileScreen> {
     _videoUrlController.text = trimmed;
 
     FocusScope.of(context).unfocus();
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(
-          trimmed.isEmpty ? 'Video URL deleted' : 'Video URL saved',
-        ),
-      ),
-    );
+    _showSnackBar(trimmed.isEmpty ? 'Video URL deleted' : 'Video URL saved');
   }
 
   Future<void> _pasteVideoUrl() async {
@@ -86,18 +86,17 @@ class _TutorProfileScreenState extends State<TutorProfileScreen> {
       final pasted = data?.text?.trim() ?? '';
       if (!mounted) return;
       if (pasted.isEmpty) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Clipboard is empty')),
-        );
+        _showSnackBar('Clipboard is empty');
         return;
       }
-      _videoUrlController.text = pasted;
+      _videoUrlController.value = TextEditingValue(
+        text: pasted,
+        selection: TextSelection.collapsed(offset: pasted.length),
+      );
       _formKey.currentState?.validate();
     } catch (_) {
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Unable to read from clipboard.')),
-      );
+      _showSnackBar('Unable to read from clipboard.');
     }
   }
 
@@ -106,9 +105,7 @@ class _TutorProfileScreenState extends State<TutorProfileScreen> {
     widget.service?.updateTutorVideoUrl(widget.tutor.id, '');
     _formKey.currentState?.validate();
     FocusScope.of(context).unfocus();
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text('Video URL deleted')),
-    );
+    _showSnackBar('Video URL deleted');
   }
 
   Future<void> _openVideoExternally() async {
@@ -119,23 +116,17 @@ class _TutorProfileScreenState extends State<TutorProfileScreen> {
     );
     if (validationError != null) {
       _formKey.currentState?.validate();
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(validationError)),
-      );
+      _showSnackBar(validationError);
       return;
     }
 
     try {
       final launched = await _urlLauncher.openExternalUrl(raw);
       if (!mounted || launched) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Could not open video URL externally')),
-      );
+      _showSnackBar('Could not open video URL externally');
     } catch (_) {
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Could not open video URL externally')),
-      );
+      _showSnackBar('Could not open video URL externally');
     }
   }
 

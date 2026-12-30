@@ -12,6 +12,7 @@ class EmptyStateView extends StatelessWidget {
     this.onAction,
     this.secondaryActionLabel,
     this.onSecondaryAction,
+    this.scrollable = true,
   });
 
   /// Icon representing the empty collection or section.
@@ -35,63 +36,68 @@ class EmptyStateView extends StatelessWidget {
   /// Callback triggered when the optional secondary action button is pressed.
   final VoidCallback? onSecondaryAction;
 
+  /// Whether to wrap the content in a [SingleChildScrollView].
+  final bool scrollable;
+
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final colors = theme.colorScheme;
 
-    return Center(
-      child: SingleChildScrollView(
-        padding: const EdgeInsets.all(20),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            CircleAvatar(
-              radius: 26,
-              backgroundColor: colors.primaryContainer,
-              foregroundColor: colors.onPrimaryContainer,
-              child: Icon(icon, size: 26),
+    final content = Padding(
+      padding: const EdgeInsets.all(20),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          CircleAvatar(
+            radius: 26,
+            backgroundColor: colors.primaryContainer,
+            foregroundColor: colors.onPrimaryContainer,
+            child: Icon(icon, size: 26),
+          ),
+          const SizedBox(height: 12),
+          Text(
+            title,
+            style: theme.textTheme.titleMedium,
+            textAlign: TextAlign.center,
+          ),
+          const SizedBox(height: 6),
+          Text(
+            message,
+            style: theme.textTheme.bodyMedium?.copyWith(
+              color: colors.onSurfaceVariant,
             ),
-            const SizedBox(height: 12),
-            Text(
-              title,
-              style: theme.textTheme.titleMedium,
-              textAlign: TextAlign.center,
+            textAlign: TextAlign.center,
+          ),
+          if ((actionLabel != null && onAction != null) ||
+              (secondaryActionLabel != null &&
+                  onSecondaryAction != null)) ...[
+            const SizedBox(height: 14),
+            Wrap(
+              spacing: 10,
+              runSpacing: 8,
+              alignment: WrapAlignment.center,
+              children: [
+                if (actionLabel != null && onAction != null)
+                  FilledButton(
+                    onPressed: onAction,
+                    child: Text(actionLabel!),
+                  ),
+                if (secondaryActionLabel != null &&
+                    onSecondaryAction != null)
+                  OutlinedButton(
+                    onPressed: onSecondaryAction,
+                    child: Text(secondaryActionLabel!),
+                  ),
+              ],
             ),
-            const SizedBox(height: 6),
-            Text(
-              message,
-              style: theme.textTheme.bodyMedium?.copyWith(
-                color: colors.onSurfaceVariant,
-              ),
-              textAlign: TextAlign.center,
-            ),
-            if ((actionLabel != null && onAction != null) ||
-                (secondaryActionLabel != null &&
-                    onSecondaryAction != null)) ...[
-              const SizedBox(height: 14),
-              Wrap(
-                spacing: 10,
-                runSpacing: 8,
-                alignment: WrapAlignment.center,
-                children: [
-                  if (actionLabel != null && onAction != null)
-                    FilledButton(
-                      onPressed: onAction,
-                      child: Text(actionLabel!),
-                    ),
-                  if (secondaryActionLabel != null &&
-                      onSecondaryAction != null)
-                    OutlinedButton(
-                      onPressed: onSecondaryAction,
-                      child: Text(secondaryActionLabel!),
-                    ),
-                ],
-              ),
-            ],
           ],
-        ),
+        ],
       ),
+    );
+
+    return Center(
+      child: scrollable ? SingleChildScrollView(child: content) : content,
     );
   }
 }

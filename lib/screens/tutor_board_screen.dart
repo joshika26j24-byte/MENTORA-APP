@@ -163,8 +163,16 @@ class _TutorBoardScreenState extends State<TutorBoardScreen> {
     }
 
     final subjects = activeService!.distinctSubjects;
-    final activeSubject =
-        subjects.contains(_selectedSubject) ? _selectedSubject : null;
+    String? activeSubject;
+    if (_selectedSubject != null) {
+      final selectedKey = _selectedSubject!.trim().toLowerCase();
+      for (final subject in subjects) {
+        if (subject.toLowerCase() == selectedKey) {
+          activeSubject = subject;
+          break;
+        }
+      }
+    }
     final tutors = activeService.filterTutors(
       query: _searchQuery,
       subject: activeSubject,
@@ -232,6 +240,7 @@ class _TutorBoardScreenState extends State<TutorBoardScreen> {
                 secondaryActionLabel:
                     widget.onAddTutor != null ? 'Add Tutor' : null,
                 onSecondaryAction: widget.onAddTutor,
+                scrollable: false,
               ),
             )
           else

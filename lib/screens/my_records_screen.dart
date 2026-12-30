@@ -174,6 +174,7 @@ class MyRecordsScreen extends StatelessWidget {
                   'Select tutors on the Tutor Board to compare and review them here.',
               actionLabel: onBrowseTutors != null ? 'Browse Tutors' : null,
               onAction: onBrowseTutors,
+              scrollable: false,
             ),
           )
         else
@@ -223,6 +224,7 @@ class MyRecordsScreen extends StatelessWidget {
                   'Add study session logs or tutor decision notes to keep track.',
               actionLabel: 'Add Record',
               onAction: () => _openRecordForm(context, activeService),
+              scrollable: false,
             ),
           )
         else

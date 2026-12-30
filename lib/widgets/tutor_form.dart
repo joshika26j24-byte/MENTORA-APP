@@ -98,7 +98,11 @@ class _TutorFormState extends State<TutorForm> {
         );
         return;
       }
-      _videoUrlController.text = pasted;
+      _videoUrlController.value = TextEditingValue(
+        text: pasted,
+        selection: TextSelection.collapsed(offset: pasted.length),
+      );
+      _formKey.currentState?.validate();
     } catch (_) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
