@@ -84,6 +84,9 @@ class MentoraService extends ChangeNotifier {
     _selections
       ..clear()
       ..addAll(activeStorage.loadSelections());
+    _records
+      ..clear()
+      ..addAll(activeStorage.loadRecords());
     notifyListeners();
   }
 
@@ -97,6 +100,12 @@ class MentoraService extends ChangeNotifier {
     final activeStorage = storage;
     if (activeStorage == null) return;
     unawaited(activeStorage.saveSelections(_selections));
+  }
+
+  void _persistRecords() {
+    final activeStorage = storage;
+    if (activeStorage == null) return;
+    unawaited(activeStorage.saveRecords(_records));
   }
 
   /// Unmodifiable list of registered tutors.
@@ -271,9 +280,10 @@ class MentoraService extends ChangeNotifier {
     return removed;
   }
 
-  /// Adds a learning [record] and notifies active listeners.
+  /// Adds a learning or decision [record], persists locally, and notifies listeners.
   void addRecord(LearningRecord record) {
-    _records.add(record);
+    _records.insert(0, record);
+    _persistRecords();
     notifyListeners();
   }
 }

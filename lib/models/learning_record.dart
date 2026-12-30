@@ -1,36 +1,109 @@
-/// Represents a mentoring or study record for a learner.
+/// Categorizes entries stored in My Records.
+enum RecordType {
+  /// A completed tutoring or self-study session log.
+  learning('Learning'),
+
+  /// A recorded tutor comparison or decision note.
+  decision('Decision');
+
+  const RecordType(this.label);
+
+  /// Human-readable badge label for this record type.
+  final String label;
+
+  /// Resolves a [RecordType] from its serialized name, defaulting to [learning].
+  static RecordType fromName(String? raw) {
+    for (final value in RecordType.values) {
+      if (value.name == raw) return value;
+    }
+    return RecordType.learning;
+  }
+}
+
+/// Formats a [DateTime] concisely as `YYYY-MM-DD`.
+String formatShortDate(DateTime date) {
+  final month = date.month.toString().padLeft(2, '0');
+  final day = date.day.toString().padLeft(2, '0');
+  return '${date.year}-$month-$day';
+}
+
+/// Represents a mentoring session log or tutor decision record.
 class LearningRecord {
   /// Creates an immutable [LearningRecord] instance.
   const LearningRecord({
     required this.id,
+    this.type = RecordType.learning,
+    this.title = '',
     required this.tutorName,
     required this.subject,
     required this.sessionDate,
-    required this.durationMinutes,
+    this.durationMinutes = 0,
     this.notes = '',
   });
 
-  /// Unique identifier for the learning record.
+  /// Creates a [LearningRecord] from a serialized JSON map.
+  factory LearningRecord.fromJson(Map<String, dynamic> json) {
+    return LearningRecord(
+      id: json['id'] as String? ?? '',
+      type: RecordType.fromName(json['type'] as String?),
+      title: json['title'] as String? ?? '',
+      tutorName: json['tutorName'] as String? ?? '',
+      subject: json['subject'] as String? ?? '',
+      sessionDate:
+          DateTime.tryParse(json['sessionDate'] as String? ?? '') ??
+          DateTime.now(),
+      durationMinutes: (json['durationMinutes'] as num?)?.toInt() ?? 0,
+      notes: json['notes'] as String? ?? '',
+    );
+  }
+
+  /// Unique identifier for the record.
   final String id;
+
+  /// Category distinguishing learning sessions from decision notes.
+  final RecordType type;
+
+  /// Short summary headline for the record.
+  final String title;
 
   /// Name of the tutor associated with this record.
   final String tutorName;
 
-  /// Subject covered during the session.
+  /// Subject covered by this record.
   final String subject;
 
-  /// Date and time of the recorded session.
+  /// Date associated with the session or decision.
   final DateTime sessionDate;
 
-  /// Session length in minutes.
+  /// Optional session length in minutes.
   final int durationMinutes;
 
-  /// Optional study notes or takeaways.
+  /// Detailed study takeaways or decision reasoning.
   final String notes;
+
+  /// Display title falling back to [subject] when [title] is empty.
+  String get displayTitle =>
+      title.trim().isNotEmpty ? title.trim() : '$subject (${type.label})';
+
+  /// Serializes this record to a JSON-compatible map.
+  Map<String, dynamic> toJson() {
+    return {
+      'id': id,
+      'type': type.name,
+      'title': title,
+      'tutorName': tutorName,
+      'subject': subject,
+      'sessionDate': sessionDate.toIso8601String(),
+      'durationMinutes': durationMinutes,
+      'notes': notes,
+    };
+  }
 
   /// Returns a copy of this record with the given fields updated.
   LearningRecord copyWith({
     String? id,
+    RecordType? type,
+    String? title,
     String? tutorName,
     String? subject,
     DateTime? sessionDate,
@@ -39,6 +112,8 @@ class LearningRecord {
   }) {
     return LearningRecord(
       id: id ?? this.id,
+      type: type ?? this.type,
+      title: title ?? this.title,
       tutorName: tutorName ?? this.tutorName,
       subject: subject ?? this.subject,
       sessionDate: sessionDate ?? this.sessionDate,
