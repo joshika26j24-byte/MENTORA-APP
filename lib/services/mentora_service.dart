@@ -98,6 +98,17 @@ class MentoraService extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// Removes the tutor matching [tutorId] and returns `true` if removed.
+  bool deleteTutor(String tutorId) {
+    final initialLength = _tutors.length;
+    _tutors.removeWhere((tutor) => tutor.id == tutorId);
+    final removed = _tutors.length != initialLength;
+    if (removed) {
+      notifyListeners();
+    }
+    return removed;
+  }
+
   /// Adds a learning [record] and notifies active listeners.
   void addRecord(LearningRecord record) {
     _records.add(record);
