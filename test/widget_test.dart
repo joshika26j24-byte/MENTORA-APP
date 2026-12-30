@@ -844,12 +844,13 @@ void main() {
           matching: find.byType(Scrollable),
         )
         .first;
-    final addRecordHeaderBtn = find.text('Add Record').first;
+    final addRecordText = find.text('Add Record');
     await tester.scrollUntilVisible(
-      addRecordHeaderBtn,
+      addRecordText,
       200,
       scrollable: recordsScrollable,
     );
+    final addRecordHeaderBtn = addRecordText.first;
     await tester.ensureVisible(addRecordHeaderBtn);
     await tester.pumpAndSettle();
     await tester.tap(addRecordHeaderBtn);

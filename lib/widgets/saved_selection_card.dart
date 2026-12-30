@@ -74,6 +74,7 @@ class SavedSelectionCard extends StatelessWidget {
               ),
               if (onRemove != null)
                 IconButton(
+                  visualDensity: VisualDensity.compact,
                   tooltip: 'Remove ${selection.tutorName} selection',
                   onPressed: onRemove,
                   icon: Icon(

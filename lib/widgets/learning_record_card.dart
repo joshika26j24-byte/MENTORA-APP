@@ -39,56 +39,64 @@ class LearningRecordCard extends StatelessWidget {
         children: [
           Row(
             children: [
-              Container(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 10,
-                  vertical: 4,
-                ),
-                decoration: BoxDecoration(
-                  color: isDecision
-                      ? colors.tertiaryContainer
-                      : colors.secondaryContainer,
-                  borderRadius: BorderRadius.circular(14),
-                ),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
+              Expanded(
+                child: Wrap(
+                  spacing: 8,
+                  runSpacing: 4,
+                  crossAxisAlignment: WrapCrossAlignment.center,
                   children: [
-                    Icon(
-                      isDecision
-                          ? Icons.fact_check_outlined
-                          : Icons.menu_book_outlined,
-                      size: 13,
-                      color: isDecision
-                          ? colors.onTertiaryContainer
-                          : colors.onSecondaryContainer,
-                    ),
-                    const SizedBox(width: 4),
-                    Text(
-                      record.type.label,
-                      style: theme.textTheme.labelMedium?.copyWith(
-                        color: isDecision
-                            ? colors.onTertiaryContainer
-                            : colors.onSecondaryContainer,
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 10,
+                        vertical: 4,
                       ),
+                      decoration: BoxDecoration(
+                        color: isDecision
+                            ? colors.tertiaryContainer
+                            : colors.secondaryContainer,
+                        borderRadius: BorderRadius.circular(14),
+                      ),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Icon(
+                            isDecision
+                                ? Icons.fact_check_outlined
+                                : Icons.menu_book_outlined,
+                            size: 13,
+                            color: isDecision
+                                ? colors.onTertiaryContainer
+                                : colors.onSecondaryContainer,
+                          ),
+                          const SizedBox(width: 4),
+                          Text(
+                            record.type.label,
+                            style: theme.textTheme.labelMedium?.copyWith(
+                              color: isDecision
+                                  ? colors.onTertiaryContainer
+                                  : colors.onSecondaryContainer,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    Text(
+                      formatShortDate(record.sessionDate),
+                      style: theme.textTheme.bodySmall,
                     ),
                   ],
                 ),
               ),
-              const SizedBox(width: 8),
-              Expanded(
-                child: Text(
-                  formatShortDate(record.sessionDate),
-                  style: theme.textTheme.bodySmall,
-                ),
-              ),
               if (onEdit != null)
                 IconButton(
+                  visualDensity: VisualDensity.compact,
                   tooltip: 'Edit ${record.displayTitle}',
                   onPressed: onEdit,
                   icon: const Icon(Icons.edit_outlined, size: 20),
                 ),
               if (onDelete != null)
                 IconButton(
+                  visualDensity: VisualDensity.compact,
                   tooltip: 'Delete ${record.displayTitle}',
                   onPressed: onDelete,
                   icon: Icon(
@@ -103,7 +111,7 @@ class LearningRecordCard extends StatelessWidget {
           Text(
             record.displayTitle,
             style: theme.textTheme.titleMedium,
-            maxLines: 1,
+            maxLines: 2,
             overflow: TextOverflow.ellipsis,
           ),
           const SizedBox(height: 4),
@@ -121,7 +129,12 @@ class LearningRecordCard extends StatelessWidget {
                     color: colors.onSurfaceVariant,
                   ),
                   const SizedBox(width: 4),
-                  Text(record.tutorName, style: theme.textTheme.bodySmall),
+                  Flexible(
+                    child: Text(
+                      record.tutorName,
+                      style: theme.textTheme.bodySmall,
+                    ),
+                  ),
                 ],
               ),
               Row(
@@ -133,7 +146,12 @@ class LearningRecordCard extends StatelessWidget {
                     color: colors.onSurfaceVariant,
                   ),
                   const SizedBox(width: 4),
-                  Text(record.subject, style: theme.textTheme.bodySmall),
+                  Flexible(
+                    child: Text(
+                      record.subject,
+                      style: theme.textTheme.bodySmall,
+                    ),
+                  ),
                 ],
               ),
               if (record.durationMinutes > 0)
