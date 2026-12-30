@@ -68,6 +68,20 @@ class MentoraService extends ChangeNotifier {
   int get tutorsWithVideoCount =>
       _tutors.where((tutor) => tutor.videoUrl.trim().isNotEmpty).length;
 
+  /// Returns tutors whose name or subject matches [query] (case-insensitive).
+  List<Tutor> searchTutors(String query) {
+    final normalized = query.trim().toLowerCase();
+    if (normalized.isEmpty) return tutors;
+
+    return List.unmodifiable(
+      _tutors.where(
+        (tutor) =>
+            tutor.name.toLowerCase().contains(normalized) ||
+            tutor.subject.toLowerCase().contains(normalized),
+      ),
+    );
+  }
+
   /// Returns the tutor matching [id], or `null` if not found.
   Tutor? findTutorById(String id) {
     for (final tutor in _tutors) {
