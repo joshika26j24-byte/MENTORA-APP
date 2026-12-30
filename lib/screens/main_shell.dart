@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../routes/app_routes.dart';
+import '../services/mentora_service.dart';
 import 'add_tutor_screen.dart';
 import 'home_screen.dart';
 import 'my_records_screen.dart';
@@ -12,10 +13,14 @@ class MainShell extends StatefulWidget {
   const MainShell({
     super.key,
     this.initialTab = AppTab.home,
+    this.service,
   });
 
   /// Initial destination shown when the shell mounts.
   final AppTab initialTab;
+
+  /// Optional shared service instance; a default instance is created if omitted.
+  final MentoraService? service;
 
   @override
   State<MainShell> createState() => _MainShellState();
@@ -23,11 +28,13 @@ class MainShell extends StatefulWidget {
 
 class _MainShellState extends State<MainShell> {
   final PageStorageBucket _storageBucket = PageStorageBucket();
+  late final MentoraService _service;
   late AppTab _currentTab;
 
   @override
   void initState() {
     super.initState();
+    _service = widget.service ?? MentoraService();
     _currentTab = widget.initialTab;
   }
 
@@ -38,7 +45,10 @@ class _MainShellState extends State<MainShell> {
 
   Widget _buildActiveScreen() {
     final Widget screen = switch (_currentTab) {
-      AppTab.home => HomeScreen(onNavigate: _selectTab),
+      AppTab.home => HomeScreen(
+          service: _service,
+          onNavigate: _selectTab,
+        ),
       AppTab.tutorBoard => TutorBoardScreen(
           onAddTutor: () => _selectTab(AppTab.addTutor),
         ),

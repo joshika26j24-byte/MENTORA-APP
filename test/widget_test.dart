@@ -11,6 +11,7 @@ import 'package:mentora/screens/tutor_board_screen.dart';
 import 'package:mentora/theme/app_colors.dart';
 import 'package:mentora/theme/app_theme.dart';
 import 'package:mentora/widgets/mentora_logo.dart';
+import 'package:mentora/widgets/tutor_summary_card.dart';
 
 Future<void> _pumpAppPastSplash(WidgetTester tester) async {
   await tester.pumpWidget(const MentoraApp());
@@ -51,6 +52,9 @@ void main() {
 
     expect(find.byType(HomeScreen), findsOneWidget);
     expect(find.text('Welcome to MENTORA'), findsOneWidget);
+    expect(find.byType(TutorSummaryCard), findsOneWidget);
+    expect(find.text('Tutor Board Summary'), findsOneWidget);
+    expect(find.text('Mathematics'), findsOneWidget);
   });
 
   testWidgets('Smooth bottom navigation switches across all four screens', (
@@ -103,7 +107,9 @@ void main() {
   ) async {
     await _pumpAppPastSplash(tester);
 
-    await tester.tap(find.text('Browse available tutors and subjects'));
+    final boardShortcut = find.text('Browse available tutors and subjects');
+    await tester.scrollUntilVisible(boardShortcut, 200);
+    await tester.tap(boardShortcut);
     await tester.pumpAndSettle();
     expect(find.byType(TutorBoardScreen), findsOneWidget);
 
