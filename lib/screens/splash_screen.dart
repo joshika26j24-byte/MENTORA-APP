@@ -1,0 +1,132 @@
+import 'dart:async';
+
+import 'package:material_ui/material_ui.dart';
+
+import '../routes/app_routes.dart';
+import '../widgets/mentora_logo.dart';
+import 'main_shell.dart';
+
+/// Animated startup splash screen displaying the Mentora brand before entering the app.
+class SplashScreen extends StatefulWidget {
+  /// Creates a [SplashScreen] that transitions after [delay].
+  const SplashScreen({
+    super.key,
+    this.delay = const Duration(milliseconds: 1400),
+    this.nextPageBuilder,
+  });
+
+  /// Duration before smoothly transitioning to the main shell.
+  final Duration delay;
+
+  /// Optional custom destination builder, primarily for testing.
+  final WidgetBuilder? nextPageBuilder;
+
+  @override
+  State<SplashScreen> createState() => _SplashScreenState();
+}
+
+class _SplashScreenState extends State<SplashScreen>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _controller;
+  late final Animation<double> _fadeAnimation;
+  late final Animation<double> _scaleAnimation;
+  Timer? _navigationTimer;
+
+  @override
+  void initState() {
+    super.initState();
+    _controller = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 750),
+    );
+    _fadeAnimation = CurvedAnimation(
+      parent: _controller,
+      curve: Curves.easeOutCubic,
+    );
+    _scaleAnimation = Tween<double>(begin: 0.88, end: 1.0).animate(
+      CurvedAnimation(
+        parent: _controller,
+        curve: Curves.easeOutBack,
+      ),
+    );
+
+    _controller.forward();
+    _navigationTimer = Timer(widget.delay, _navigateNext);
+  }
+
+  void _navigateNext() {
+    if (!mounted) return;
+    final destination = widget.nextPageBuilder?.call(context) ?? const MainShell();
+    Navigator.of(context).pushReplacement(
+      AppRoutes.smoothRoute<void>(destination),
+    );
+  }
+
+  @override
+  void dispose() {
+    _navigationTimer?.cancel();
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final colors = theme.colorScheme;
+
+    return Scaffold(
+      body: Container(
+        width: double.infinity,
+        decoration: BoxDecoration(
+          gradient: LinearGradient(
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
+            colors: [
+              colors.primaryContainer.withValues(alpha: 0.35),
+              theme.scaffoldBackgroundColor,
+            ],
+          ),
+        ),
+        child: SafeArea(
+          child: Center(
+            child: FadeTransition(
+              opacity: _fadeAnimation,
+              child: ScaleTransition(
+                scale: _scaleAnimation,
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    const MentoraLogo(size: 88),
+                    const SizedBox(height: 24),
+                    Text(
+                      'MENTORA',
+                      style: theme.textTheme.displaySmall?.copyWith(
+                        letterSpacing: 2.2,
+                        color: colors.primary,
+                      ),
+                    ),
+                    const SizedBox(height: 8),
+                    Text(
+                      'Personal Tutoring & Study Hub',
+                      style: theme.textTheme.bodyMedium?.copyWith(
+                        color: colors.onSurfaceVariant,
+                      ),
+                    ),
+                    const SizedBox(height: 32),
+                    SizedBox(
+                      width: 120,
+                      child: LinearProgressIndicator(
+                        borderRadius: BorderRadius.circular(8),
+                        minHeight: 4,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
