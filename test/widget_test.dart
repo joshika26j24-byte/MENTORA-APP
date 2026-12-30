@@ -19,8 +19,10 @@ import 'package:mentora/screens/tutor_board_screen.dart';
 import 'package:mentora/screens/tutor_profile_screen.dart';
 import 'package:mentora/services/external_url_launcher.dart';
 import 'package:mentora/services/mentora_service.dart';
+import 'package:mentora/services/mentora_storage.dart';
 import 'package:mentora/theme/app_colors.dart';
 import 'package:mentora/theme/app_theme.dart';
+import 'package:mentora/widgets/error_state_view.dart';
 import 'package:mentora/widgets/learning_record_card.dart';
 import 'package:mentora/widgets/loading_state_view.dart';
 import 'package:mentora/widgets/mentora_logo.dart';
@@ -1079,5 +1081,103 @@ void main() {
     );
     await tester.pumpAndSettle();
     expect(find.text('Record Unavailable'), findsOneWidget);
+  });
+
+  testWidgets('Error handling prevents crashes on corrupted storage, clipboard failure, and widget errors', (
+    WidgetTester tester,
+  ) async {
+    SharedPreferences.setMockInitialValues({
+      MentoraStorage.tutorsKey: 'corrupted-json{{{',
+      MentoraStorage.selectionsKey: '[{"id": 42, "tutorName": "Safe Coerced", "selectedAt": "bad-date"}]',
+      MentoraStorage.recordsKey: '[{"id": "r1", "durationMinutes": -15, "sessionDate": "invalid"}]',
+    });
+
+    final recoveredService = await MentoraService.create();
+    expect(recoveredService.tutors, isEmpty);
+    expect(recoveredService.savedSelections.length, 1);
+    expect(recoveredService.records.length, 1);
+    expect(recoveredService.records.first.durationMinutes, 0);
+
+    final erroredService = MentoraService(
+      initialTutors: const [],
+      initialError: 'Local storage could not be loaded.',
+    );
+
+    await tester.pumpWidget(
+      MaterialApp(
+        key: const ValueKey<String>('error-shell'),
+        theme: AppTheme.light,
+        home: MainShell(
+          initialTab: AppTab.home,
+          service: erroredService,
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.byType(ErrorStateView), findsOneWidget);
+    expect(find.text('Local storage could not be loaded.'), findsWidgets);
+
+    await tester.tap(find.text('Dismiss'));
+    await tester.pumpAndSettle();
+    expect(erroredService.errorMessage, isNull);
+    expect(find.byType(HomeScreen), findsOneWidget);
+
+    tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+      SystemChannels.platform,
+      (MethodCall call) async {
+        if (call.method == 'Clipboard.getData') {
+          throw PlatformException(code: 'CLIPBOARD_ERROR');
+        }
+        return null;
+      },
+    );
+    addTearDown(
+      () => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+        SystemChannels.platform,
+        null,
+      ),
+    );
+
+    final launcher = ExternalUrlLauncher(
+      opener: (_) async => throw StateError('No browser installed'),
+    );
+    expect(await launcher.openExternalUrl('https://youtu.be/test'), isFalse);
+
+    await tester.pumpWidget(
+      MaterialApp(
+        key: const ValueKey<String>('clipboard-error-profile'),
+        theme: AppTheme.light,
+        home: TutorProfileScreen(
+          tutor: MentoraService().tutors.first,
+          urlLauncher: launcher,
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    final pasteBtn = find.byTooltip('Paste video URL');
+    final profileScrollable = find
+        .descendant(
+          of: find.byType(TutorProfileScreen),
+          matching: find.byType(Scrollable),
+        )
+        .first;
+    await tester.scrollUntilVisible(
+      pasteBtn,
+      200,
+      scrollable: profileScrollable,
+    );
+    await tester.ensureVisible(pasteBtn);
+    await tester.pumpAndSettle();
+    await tester.tap(pasteBtn);
+    await tester.pumpAndSettle();
+    expect(find.text('Unable to read from clipboard.'), findsOneWidget);
+
+    final fallback = buildSafeErrorWidget(
+      FlutterErrorDetails(exception: StateError('Synthetic error')),
+    );
+    await tester.pumpWidget(fallback);
+    expect(find.text('Display Error Recovered'), findsOneWidget);
   });
 }

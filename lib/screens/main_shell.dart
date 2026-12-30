@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../routes/app_routes.dart';
 import '../services/mentora_service.dart';
+import '../widgets/error_state_view.dart';
 import 'add_tutor_screen.dart';
 import 'home_screen.dart';
 import 'my_records_screen.dart';
@@ -78,6 +79,9 @@ class _MainShellState extends State<MainShell> {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final colors = theme.colorScheme;
+
     return Scaffold(
       appBar: AppBar(
         title: AnimatedSwitcher(
@@ -88,24 +92,103 @@ class _MainShellState extends State<MainShell> {
           ),
         ),
       ),
-      body: PageStorage(
-        bucket: _storageBucket,
-        child: AnimatedSwitcher(
-          duration: AppRoutes.transitionDuration,
-          switchInCurve: Curves.easeOutCubic,
-          switchOutCurve: Curves.easeInCubic,
-          transitionBuilder: (child, animation) {
-            final slide = Tween<Offset>(
-              begin: const Offset(0, 0.025),
-              end: Offset.zero,
-            ).animate(animation);
-            return FadeTransition(
-              opacity: animation,
-              child: SlideTransition(position: slide, child: child),
-            );
-          },
-          child: _buildActiveScreen(),
-        ),
+      body: Column(
+        children: [
+          ListenableBuilder(
+            listenable: _service,
+            builder: (context, child) {
+              final message = _service.errorMessage;
+              if (message == null || _service.isLoading) {
+                return const SizedBox.shrink();
+              }
+              return Padding(
+                padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+                child: Material(
+                  color: colors.errorContainer,
+                  borderRadius: BorderRadius.circular(12),
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 12,
+                      vertical: 8,
+                    ),
+                    child: Row(
+                      children: [
+                        Icon(
+                          Icons.error_outline_rounded,
+                          size: 20,
+                          color: colors.onErrorContainer,
+                        ),
+                        const SizedBox(width: 10),
+                        Expanded(
+                          child: Text(
+                            message,
+                            style: theme.textTheme.bodySmall?.copyWith(
+                              color: colors.onErrorContainer,
+                            ),
+                          ),
+                        ),
+                        if (_service.storage != null)
+                          TextButton(
+                            onPressed: _service.loadFromStorage,
+                            child: const Text('Retry'),
+                          ),
+                        IconButton(
+                          tooltip: 'Dismiss error',
+                          onPressed: _service.clearError,
+                          icon: Icon(
+                            Icons.close_rounded,
+                            size: 18,
+                            color: colors.onErrorContainer,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              );
+            },
+          ),
+          Expanded(
+            child: ListenableBuilder(
+              listenable: _service,
+              builder: (context, child) {
+                final message = _service.errorMessage;
+                if (message != null &&
+                    !_service.isLoading &&
+                    _service.tutors.isEmpty &&
+                    _currentTab == AppTab.home) {
+                  return ErrorStateView(
+                    message: message,
+                    onRetry: _service.storage != null
+                        ? _service.loadFromStorage
+                        : null,
+                    onDismiss: _service.clearError,
+                  );
+                }
+
+                return PageStorage(
+                  bucket: _storageBucket,
+                  child: AnimatedSwitcher(
+                    duration: AppRoutes.transitionDuration,
+                    switchInCurve: Curves.easeOutCubic,
+                    switchOutCurve: Curves.easeInCubic,
+                    transitionBuilder: (child, animation) {
+                      final slide = Tween<Offset>(
+                        begin: const Offset(0, 0.025),
+                        end: Offset.zero,
+                      ).animate(animation);
+                      return FadeTransition(
+                        opacity: animation,
+                        child: SlideTransition(position: slide, child: child),
+                      );
+                    },
+                    child: _buildActiveScreen(),
+                  ),
+                );
+              },
+            ),
+          ),
+        ],
       ),
       bottomNavigationBar: Column(
         mainAxisSize: MainAxisSize.min,

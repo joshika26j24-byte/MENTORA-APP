@@ -23,6 +23,8 @@ class MentoraApp extends StatelessWidget {
       darkTheme: AppTheme.dark,
       themeMode: ThemeMode.system,
       home: SplashScreen(service: service),
+      builder: (context, child) =>
+          child ?? MainShell(service: service),
       onGenerateRoute: (settings) {
         final tab = AppRoutes.tabFromRoute(settings.name);
         return AppRoutes.smoothRoute<void>(
@@ -30,6 +32,10 @@ class MentoraApp extends StatelessWidget {
           settings: settings,
         );
       },
+      onUnknownRoute: (settings) => AppRoutes.smoothRoute<void>(
+        MainShell(service: service),
+        settings: settings,
+      ),
     );
   }
 }

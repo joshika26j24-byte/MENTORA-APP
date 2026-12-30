@@ -88,16 +88,23 @@ class _TutorFormState extends State<TutorForm> {
   }
 
   Future<void> _pasteVideoUrl() async {
-    final data = await Clipboard.getData(Clipboard.kTextPlain);
-    final pasted = data?.text?.trim() ?? '';
-    if (!mounted) return;
-    if (pasted.isEmpty) {
+    try {
+      final data = await Clipboard.getData(Clipboard.kTextPlain);
+      final pasted = data?.text?.trim() ?? '';
+      if (!mounted) return;
+      if (pasted.isEmpty) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Clipboard is empty')),
+        );
+        return;
+      }
+      _videoUrlController.text = pasted;
+    } catch (_) {
+      if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Clipboard is empty')),
+        const SnackBar(content: Text('Unable to read from clipboard.')),
       );
-      return;
     }
-    _videoUrlController.text = pasted;
   }
 
   void _handleSubmit() {

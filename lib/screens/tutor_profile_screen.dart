@@ -80,17 +80,24 @@ class _TutorProfileScreenState extends State<TutorProfileScreen> {
   }
 
   Future<void> _pasteVideoUrl() async {
-    final data = await Clipboard.getData(Clipboard.kTextPlain);
-    final pasted = data?.text?.trim() ?? '';
-    if (!mounted) return;
-    if (pasted.isEmpty) {
+    try {
+      final data = await Clipboard.getData(Clipboard.kTextPlain);
+      final pasted = data?.text?.trim() ?? '';
+      if (!mounted) return;
+      if (pasted.isEmpty) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Clipboard is empty')),
+        );
+        return;
+      }
+      _videoUrlController.text = pasted;
+      _formKey.currentState?.validate();
+    } catch (_) {
+      if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Clipboard is empty')),
+        const SnackBar(content: Text('Unable to read from clipboard.')),
       );
-      return;
     }
-    _videoUrlController.text = pasted;
-    _formKey.currentState?.validate();
   }
 
   void _deleteVideoUrl() {
@@ -117,11 +124,18 @@ class _TutorProfileScreenState extends State<TutorProfileScreen> {
       return;
     }
 
-    final launched = await _urlLauncher.openExternalUrl(raw);
-    if (!mounted || launched) return;
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text('Could not open video URL externally')),
-    );
+    try {
+      final launched = await _urlLauncher.openExternalUrl(raw);
+      if (!mounted || launched) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Could not open video URL externally')),
+      );
+    } catch (_) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Could not open video URL externally')),
+      );
+    }
   }
 
   Future<void> _openEditScreen(Tutor currentTutor) async {
