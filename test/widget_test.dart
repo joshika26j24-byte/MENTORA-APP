@@ -12,6 +12,8 @@ import 'package:mentora/screens/edit_tutor_screen.dart';
 import 'package:mentora/screens/home_screen.dart';
 import 'package:mentora/screens/main_shell.dart';
 import 'package:mentora/screens/my_records_screen.dart';
+import 'package:mentora/screens/record_detail_screen.dart';
+import 'package:mentora/screens/record_form_screen.dart';
 import 'package:mentora/screens/splash_screen.dart';
 import 'package:mentora/screens/tutor_board_screen.dart';
 import 'package:mentora/screens/tutor_profile_screen.dart';
@@ -814,5 +816,149 @@ void main() {
     await tester.ensureVisible(recordCard);
     expect(recordCard, findsOneWidget);
     expect(find.text('Limits & Derivatives Session'), findsOneWidget);
+  });
+
+  testWidgets('Users can add, view, edit, and delete decision and learning records', (
+    WidgetTester tester,
+  ) async {
+    SharedPreferences.setMockInitialValues({});
+    final service = await MentoraService.create();
+
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: AppTheme.light,
+        home: MainShell(
+          initialTab: AppTab.myRecords,
+          service: service,
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    final recordsScrollable = find
+        .descendant(
+          of: find.byKey(const PageStorageKey<String>('my_records_screen')),
+          matching: find.byType(Scrollable),
+        )
+        .first;
+    final addRecordHeaderBtn = find.text('Add Record').first;
+    await tester.scrollUntilVisible(
+      addRecordHeaderBtn,
+      200,
+      scrollable: recordsScrollable,
+    );
+    await tester.ensureVisible(addRecordHeaderBtn);
+    await tester.pumpAndSettle();
+    await tester.tap(addRecordHeaderBtn);
+    await tester.pumpAndSettle();
+
+    expect(find.byType(RecordFormScreen), findsOneWidget);
+
+    await tester.tap(find.text('Decision'));
+    await tester.pumpAndSettle();
+
+    await tester.enterText(
+      find.widgetWithText(TextFormField, 'Record Title'),
+      'Shortlist Physics Mentor',
+    );
+    await tester.enterText(
+      find.widgetWithText(TextFormField, 'Tutor Name'),
+      'Prof. Vikram Menon',
+    );
+    await tester.enterText(
+      find.widgetWithText(TextFormField, 'Subject'),
+      'Physics',
+    );
+    await tester.enterText(
+      find.widgetWithText(TextFormField, 'Minutes (optional)'),
+      '30',
+    );
+    await tester.enterText(
+      find.widgetWithText(TextFormField, 'Notes'),
+      'Selected for clear electromagnetism demos.',
+    );
+
+    final formScrollable = find
+        .descendant(
+          of: find.byType(RecordFormScreen),
+          matching: find.byType(Scrollable),
+        )
+        .first;
+    final saveRecordBtn = find.text('Save Record');
+    await tester.scrollUntilVisible(
+      saveRecordBtn,
+      200,
+      scrollable: formScrollable,
+    );
+    await tester.ensureVisible(saveRecordBtn);
+    await tester.pumpAndSettle();
+    await tester.tap(saveRecordBtn);
+    await tester.pumpAndSettle();
+
+    expect(find.byType(MyRecordsScreen), findsOneWidget);
+    expect(service.records.length, 1);
+
+    final createdTitle = find.text('Shortlist Physics Mentor');
+    await tester.scrollUntilVisible(
+      createdTitle,
+      200,
+      scrollable: recordsScrollable,
+    );
+    await tester.ensureVisible(createdTitle);
+    await tester.pumpAndSettle();
+    await tester.tap(createdTitle);
+    await tester.pumpAndSettle();
+
+    expect(find.byType(RecordDetailScreen), findsOneWidget);
+    expect(
+      find.text('Selected for clear electromagnetism demos.'),
+      findsOneWidget,
+    );
+
+    await tester.tap(find.byTooltip('Edit Record'));
+    await tester.pumpAndSettle();
+    expect(find.byType(RecordFormScreen), findsOneWidget);
+
+    await tester.enterText(
+      find.widgetWithText(TextFormField, 'Record Title'),
+      'Confirmed Physics Mentor',
+    );
+    await tester.enterText(
+      find.widgetWithText(TextFormField, 'Notes'),
+      'Confirmed weekly mechanics tutoring plan.',
+    );
+
+    final editFormScrollable = find
+        .descendant(
+          of: find.byType(RecordFormScreen),
+          matching: find.byType(Scrollable),
+        )
+        .first;
+    final saveChangesBtn = find.text('Save Changes');
+    await tester.scrollUntilVisible(
+      saveChangesBtn,
+      200,
+      scrollable: editFormScrollable,
+    );
+    await tester.ensureVisible(saveChangesBtn);
+    await tester.pumpAndSettle();
+    await tester.tap(saveChangesBtn);
+    await tester.pumpAndSettle();
+
+    expect(find.byType(RecordDetailScreen), findsOneWidget);
+    expect(find.text('Confirmed Physics Mentor'), findsOneWidget);
+    expect(
+      find.text('Confirmed weekly mechanics tutoring plan.'),
+      findsOneWidget,
+    );
+
+    await tester.tap(find.byTooltip('Delete Record'));
+    await tester.pumpAndSettle();
+    expect(find.text('Delete Record?'), findsOneWidget);
+    await tester.tap(find.text('Delete'));
+    await tester.pumpAndSettle();
+
+    expect(find.byType(MyRecordsScreen), findsOneWidget);
+    expect(service.records, isEmpty);
   });
 }

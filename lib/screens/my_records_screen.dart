@@ -5,14 +5,17 @@ import '../models/tutor_selection.dart';
 import '../routes/app_routes.dart';
 import '../services/external_url_launcher.dart';
 import '../services/mentora_service.dart';
+import '../widgets/delete_tutor_dialog.dart';
 import '../widgets/empty_state_view.dart';
 import '../widgets/learning_record_card.dart';
 import '../widgets/mentora_card.dart';
 import '../widgets/saved_selection_card.dart';
 import '../widgets/section_header.dart';
+import 'record_detail_screen.dart';
+import 'record_form_screen.dart';
 import 'tutor_profile_screen.dart';
 
-/// Displays saved tutor selections and personal learning or decision records.
+/// Displays saved tutor selections and manages learning or decision records.
 class MyRecordsScreen extends StatelessWidget {
   /// Creates a [MyRecordsScreen].
   const MyRecordsScreen({
@@ -70,6 +73,54 @@ class MyRecordsScreen extends StatelessWidget {
     );
   }
 
+  void _openRecordForm(
+    BuildContext context,
+    MentoraService? activeService, {
+    LearningRecord? initialRecord,
+  }) {
+    Navigator.of(context).push(
+      AppRoutes.smoothRoute<LearningRecord>(
+        RecordFormScreen(
+          initialRecord: initialRecord,
+          service: activeService,
+        ),
+      ),
+    );
+  }
+
+  void _openRecordDetail(
+    BuildContext context,
+    MentoraService? activeService,
+    LearningRecord record,
+  ) {
+    Navigator.of(context).push(
+      AppRoutes.smoothRoute<void>(
+        RecordDetailScreen(
+          record: record,
+          service: activeService,
+        ),
+      ),
+    );
+  }
+
+  Future<void> _confirmDeleteRecord(
+    BuildContext context,
+    MentoraService activeService,
+    LearningRecord record,
+  ) async {
+    final confirmed = await showConfirmDeleteDialog(
+      context,
+      title: 'Delete Record?',
+      message:
+          'Remove "${record.displayTitle}" from My Records? This action cannot be undone.',
+    );
+    if (!confirmed || !context.mounted) return;
+    activeService.deleteRecord(record.id);
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(content: Text('Record deleted')),
+    );
+  }
+
   Widget _buildContent(BuildContext context, MentoraService? activeService) {
     final selections = activeService?.savedSelections ?? const <TutorSelection>[];
     final records = activeService?.records ?? const <LearningRecord>[];
@@ -120,23 +171,41 @@ class MyRecordsScreen extends StatelessWidget {
             const SizedBox(height: 10),
           ],
         const SizedBox(height: 20),
-        const SectionHeader(
+        SectionHeader(
           title: 'Learning & Decision Records',
           subtitle: 'Session logs and tutor decision notes',
+          trailing: FilledButton.tonalIcon(
+            onPressed: () => _openRecordForm(context, activeService),
+            icon: const Icon(Icons.add_rounded, size: 18),
+            label: const Text('Add Record'),
+          ),
         ),
         const SizedBox(height: 10),
         if (records.isEmpty)
-          const MentoraCard(
+          MentoraCard(
             child: EmptyStateView(
               icon: Icons.history_edu_outlined,
               title: 'No learning records yet',
               message:
-                  'Your completed study logs and decision records will appear here.',
+                  'Add study session logs or tutor decision notes to keep track.',
+              actionLabel: 'Add Record',
+              onAction: () => _openRecordForm(context, activeService),
             ),
           )
         else
           for (final record in records) ...[
-            LearningRecordCard(record: record),
+            LearningRecordCard(
+              record: record,
+              onTap: () => _openRecordDetail(context, activeService, record),
+              onEdit: () => _openRecordForm(
+                context,
+                activeService,
+                initialRecord: record,
+              ),
+              onDelete: activeService != null
+                  ? () => _confirmDeleteRecord(context, activeService, record)
+                  : null,
+            ),
             const SizedBox(height: 10),
           ],
       ],
