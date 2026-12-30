@@ -68,9 +68,25 @@ class MentoraService extends ChangeNotifier {
   int get tutorsWithVideoCount =>
       _tutors.where((tutor) => tutor.videoUrl.trim().isNotEmpty).length;
 
+  /// Returns the tutor matching [id], or `null` if not found.
+  Tutor? findTutorById(String id) {
+    for (final tutor in _tutors) {
+      if (tutor.id == id) return tutor;
+    }
+    return null;
+  }
+
   /// Adds a [tutor] and notifies active listeners.
   void addTutor(Tutor tutor) {
     _tutors.add(tutor);
+    notifyListeners();
+  }
+
+  /// Updates the video URL for the tutor matching [tutorId] and notifies listeners.
+  void updateTutorVideoUrl(String tutorId, String videoUrl) {
+    final index = _tutors.indexWhere((tutor) => tutor.id == tutorId);
+    if (index == -1) return;
+    _tutors[index] = _tutors[index].copyWith(videoUrl: videoUrl.trim());
     notifyListeners();
   }
 

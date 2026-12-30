@@ -1,0 +1,255 @@
+import 'package:material_ui/material_ui.dart';
+
+import '../models/tutor.dart';
+import '../services/mentora_service.dart';
+import '../utils/form_validators.dart';
+import '../widgets/mentora_card.dart';
+import '../widgets/section_header.dart';
+
+/// Detailed profile screen displaying tutor info, subject, description, and an editable video URL.
+class TutorProfileScreen extends StatefulWidget {
+  /// Creates a [TutorProfileScreen] for [tutor].
+  const TutorProfileScreen({
+    super.key,
+    required this.tutor,
+    this.service,
+  });
+
+  /// Initial tutor profile to display.
+  final Tutor tutor;
+
+  /// Optional shared service for persisting video URL updates.
+  final MentoraService? service;
+
+  @override
+  State<TutorProfileScreen> createState() => _TutorProfileScreenState();
+}
+
+class _TutorProfileScreenState extends State<TutorProfileScreen> {
+  final _formKey = GlobalKey<FormState>();
+  late final TextEditingController _videoUrlController;
+
+  @override
+  void initState() {
+    super.initState();
+    final current = _resolveTutor();
+    _videoUrlController = TextEditingController(text: current.videoUrl);
+  }
+
+  Tutor _resolveTutor() =>
+      widget.service?.findTutorById(widget.tutor.id) ?? widget.tutor;
+
+  @override
+  void dispose() {
+    _videoUrlController.dispose();
+    super.dispose();
+  }
+
+  void _saveVideoUrl() {
+    if (!(_formKey.currentState?.validate() ?? false)) return;
+    final trimmed = _videoUrlController.text.trim();
+    widget.service?.updateTutorVideoUrl(widget.tutor.id, trimmed);
+    _videoUrlController.text = trimmed;
+
+    FocusScope.of(context).unfocus();
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(
+          trimmed.isEmpty ? 'Video URL cleared' : 'Video URL updated',
+        ),
+      ),
+    );
+  }
+
+  Widget _buildHeaderCard(BuildContext context, Tutor tutor) {
+    final theme = Theme.of(context);
+    final colors = theme.colorScheme;
+
+    return MentoraCard(
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.center,
+        children: [
+          CircleAvatar(
+            radius: 30,
+            backgroundColor: colors.primaryContainer,
+            foregroundColor: colors.onPrimaryContainer,
+            child: Text(
+              tutor.initials,
+              style: theme.textTheme.titleLarge?.copyWith(
+                color: colors.onPrimaryContainer,
+              ),
+            ),
+          ),
+          const SizedBox(width: 16),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(tutor.name, style: theme.textTheme.headlineSmall),
+                const SizedBox(height: 6),
+                Wrap(
+                  spacing: 8,
+                  runSpacing: 6,
+                  children: [
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 10,
+                        vertical: 4,
+                      ),
+                      decoration: BoxDecoration(
+                        color: colors.secondaryContainer,
+                        borderRadius: BorderRadius.circular(16),
+                      ),
+                      child: Text(
+                        tutor.subject,
+                        style: theme.textTheme.labelMedium?.copyWith(
+                          color: colors.onSecondaryContainer,
+                        ),
+                      ),
+                    ),
+                    if (tutor.experienceYears > 0)
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 10,
+                          vertical: 4,
+                        ),
+                        decoration: BoxDecoration(
+                          color: colors.surfaceContainerHighest,
+                          borderRadius: BorderRadius.circular(16),
+                        ),
+                        child: Text(
+                          '${tutor.experienceYears} yrs experience',
+                          style: theme.textTheme.labelMedium,
+                        ),
+                      ),
+                  ],
+                ),
+                const SizedBox(height: 6),
+                Text(
+                  tutor.isAvailable
+                      ? 'Available for mentoring'
+                      : 'Currently unavailable',
+                  style: theme.textTheme.bodySmall?.copyWith(
+                    color: tutor.isAvailable
+                        ? colors.secondary
+                        : colors.onSurfaceVariant,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildDetailsCard(BuildContext context, Tutor tutor) {
+    final theme = Theme.of(context);
+    final colors = theme.colorScheme;
+
+    return MentoraCard(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const SectionHeader(title: 'Tutor Information'),
+          const SizedBox(height: 12),
+          Text('Subject', style: theme.textTheme.labelMedium),
+          const SizedBox(height: 4),
+          Text(tutor.subject, style: theme.textTheme.titleMedium),
+          const SizedBox(height: 14),
+          Text('Description', style: theme.textTheme.labelMedium),
+          const SizedBox(height: 4),
+          Text(
+            tutor.description,
+            style: theme.textTheme.bodyMedium?.copyWith(
+              color: colors.onSurfaceVariant,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildVideoCard(BuildContext context) {
+    final theme = Theme.of(context);
+    final colors = theme.colorScheme;
+
+    return MentoraCard(
+      child: Form(
+        key: _formKey,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const SectionHeader(
+              title: 'Lesson Video URL',
+              subtitle: 'Edit or update the introductory video link',
+            ),
+            const SizedBox(height: 14),
+            TextFormField(
+              controller: _videoUrlController,
+              keyboardType: TextInputType.url,
+              decoration: InputDecoration(
+                labelText: 'Video URL',
+                hintText: 'https://www.youtube.com/watch?v=...',
+                prefixIcon: Icon(
+                  Icons.ondemand_video_outlined,
+                  color: colors.primary,
+                ),
+                suffixIcon: IconButton(
+                  tooltip: 'Clear video URL',
+                  onPressed: () => _videoUrlController.clear(),
+                  icon: const Icon(Icons.clear_rounded),
+                ),
+              ),
+              validator: FormValidators.validateVideoUrl,
+            ),
+            const SizedBox(height: 14),
+            SizedBox(
+              width: double.infinity,
+              child: FilledButton.icon(
+                onPressed: _saveVideoUrl,
+                icon: const Icon(Icons.save_outlined),
+                label: const Text('Save Video URL'),
+              ),
+            ),
+            const SizedBox(height: 6),
+            Text(
+              'Changes sync with the Tutor Board profile.',
+              style: theme.textTheme.bodySmall,
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildProfileBody(BuildContext context, Tutor tutor) {
+    return ListView(
+      padding: const EdgeInsets.all(16),
+      children: [
+        _buildHeaderCard(context, tutor),
+        const SizedBox(height: 14),
+        _buildDetailsCard(context, tutor),
+        const SizedBox(height: 14),
+        _buildVideoCard(context),
+      ],
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final service = widget.service;
+
+    return Scaffold(
+      appBar: AppBar(title: const Text('Tutor Profile')),
+      body: service == null
+          ? _buildProfileBody(context, widget.tutor)
+          : ListenableBuilder(
+              listenable: service,
+              builder: (context, child) =>
+                  _buildProfileBody(context, _resolveTutor()),
+            ),
+    );
+  }
+}
