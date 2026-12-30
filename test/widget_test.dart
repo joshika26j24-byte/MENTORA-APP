@@ -205,4 +205,81 @@ void main() {
     expect(find.byType(TutorBoardScreen), findsOneWidget);
     expect(find.text('No video URL yet'), findsNothing);
   });
+
+  testWidgets('AddTutorScreen validates fields and adds tutor to TutorBoard', (
+    WidgetTester tester,
+  ) async {
+    final service = MentoraService();
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: AppTheme.light,
+        home: MainShell(
+          initialTab: AppTab.addTutor,
+          service: service,
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    final addScrollable = find
+        .descendant(
+          of: find.byType(AddTutorScreen),
+          matching: find.byType(Scrollable),
+        )
+        .first;
+    final saveButton = find.text('Save Tutor');
+
+    await tester.scrollUntilVisible(
+      saveButton,
+      200,
+      scrollable: addScrollable,
+    );
+    await tester.ensureVisible(saveButton);
+    await tester.pumpAndSettle();
+    await tester.tap(saveButton);
+    await tester.pumpAndSettle();
+
+    expect(find.text('Tutor Name is required'), findsOneWidget);
+    expect(find.text('Subject is required'), findsOneWidget);
+    expect(find.text('Description is required'), findsOneWidget);
+
+    await tester.enterText(
+      find.widgetWithText(TextFormField, 'Tutor Name'),
+      'Dr. Priya Sharma',
+    );
+    await tester.enterText(
+      find.widgetWithText(TextFormField, 'Subject'),
+      'Chemistry',
+    );
+    await tester.enterText(
+      find.widgetWithText(TextFormField, 'Description'),
+      'Covers organic reactions and exam preparation strategies.',
+    );
+    await tester.enterText(
+      find.widgetWithText(TextFormField, 'Video URL'),
+      'https://youtu.be/priya-chemistry',
+    );
+
+    await tester.ensureVisible(saveButton);
+    await tester.pumpAndSettle();
+    await tester.tap(saveButton);
+    await tester.pumpAndSettle();
+
+    expect(service.totalTutors, 5);
+    expect(find.byType(TutorBoardScreen), findsOneWidget);
+
+    final priyaCard = find.text('Dr. Priya Sharma');
+    await tester.scrollUntilVisible(priyaCard, 200);
+    await tester.ensureVisible(priyaCard);
+    expect(priyaCard, findsOneWidget);
+
+    await tester.tap(
+      find.descendant(
+        of: find.byType(NavigationBar),
+        matching: find.text('Home'),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('5'), findsWidgets);
+  });
 }
