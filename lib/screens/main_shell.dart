@@ -38,8 +38,10 @@ class _MainShellState extends State<MainShell> {
 
   Widget _buildActiveScreen() {
     final Widget screen = switch (_currentTab) {
-      AppTab.home => const HomeScreen(),
-      AppTab.tutorBoard => const TutorBoardScreen(),
+      AppTab.home => HomeScreen(onNavigate: _selectTab),
+      AppTab.tutorBoard => TutorBoardScreen(
+          onAddTutor: () => _selectTab(AppTab.addTutor),
+        ),
       AppTab.addTutor => const AddTutorScreen(),
       AppTab.myRecords => const MyRecordsScreen(),
     };

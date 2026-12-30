@@ -2,6 +2,11 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'package:mentora/app.dart';
+import 'package:mentora/routes/app_routes.dart';
+import 'package:mentora/screens/add_tutor_screen.dart';
+import 'package:mentora/screens/home_screen.dart';
+import 'package:mentora/screens/my_records_screen.dart';
+import 'package:mentora/screens/tutor_board_screen.dart';
 import 'package:mentora/theme/app_colors.dart';
 import 'package:mentora/theme/app_theme.dart';
 
@@ -19,7 +24,71 @@ void main() {
     expect(AppTheme.light.scaffoldBackgroundColor, AppColors.lightBackground);
     expect(AppTheme.dark.scaffoldBackgroundColor, AppColors.darkBackground);
 
-    expect(find.text('MENTORA'), findsOneWidget);
+    expect(find.byType(HomeScreen), findsOneWidget);
     expect(find.text('Welcome to MENTORA'), findsOneWidget);
+  });
+
+  testWidgets('Smooth bottom navigation switches across all four screens', (
+    WidgetTester tester,
+  ) async {
+    await tester.pumpWidget(const MentoraApp());
+
+    expect(find.byType(HomeScreen), findsOneWidget);
+
+    await tester.tap(
+      find.descendant(
+        of: find.byType(NavigationBar),
+        matching: find.text('Tutor Board'),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.byType(TutorBoardScreen), findsOneWidget);
+    expect(find.byType(HomeScreen), findsNothing);
+
+    await tester.tap(
+      find.descendant(
+        of: find.byType(NavigationBar),
+        matching: find.text('Add Tutor'),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.byType(AddTutorScreen), findsOneWidget);
+
+    await tester.tap(
+      find.descendant(
+        of: find.byType(NavigationBar),
+        matching: find.text('My Records'),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.byType(MyRecordsScreen), findsOneWidget);
+
+    await tester.tap(
+      find.descendant(
+        of: find.byType(NavigationBar),
+        matching: find.text('Home'),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.byType(HomeScreen), findsOneWidget);
+  });
+
+  testWidgets('Quick navigation and named routes navigate smoothly', (
+    WidgetTester tester,
+  ) async {
+    await tester.pumpWidget(const MentoraApp());
+
+    await tester.tap(find.text('Browse available tutors and subjects'));
+    await tester.pumpAndSettle();
+    expect(find.byType(TutorBoardScreen), findsOneWidget);
+
+    await tester.tap(find.text('Register Tutor'));
+    await tester.pumpAndSettle();
+    expect(find.byType(AddTutorScreen), findsOneWidget);
+
+    final BuildContext context = tester.element(find.byType(AddTutorScreen));
+    Navigator.of(context).pushNamed(AppTab.myRecords.routeName);
+    await tester.pumpAndSettle();
+    expect(find.byType(MyRecordsScreen), findsOneWidget);
   });
 }
