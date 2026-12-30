@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../routes/app_routes.dart';
 import '../services/mentora_service.dart';
 import '../widgets/animated_fade_slide.dart';
+import '../widgets/loading_state_view.dart';
 import '../widgets/mentora_card.dart';
 import '../widgets/mentora_logo.dart';
 import '../widgets/section_header.dart';
@@ -119,6 +120,26 @@ class HomeScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final activeService = service;
+    if (activeService == null) {
+      return _buildHomeBody(context);
+    }
+
+    return ListenableBuilder(
+      listenable: activeService,
+      builder: (context, child) {
+        if (activeService.isLoading) {
+          return const LoadingStateView(
+            title: 'Loading Mentora...',
+            message: 'Fetching your tutors and workspace summary.',
+          );
+        }
+        return _buildHomeBody(context);
+      },
+    );
+  }
+
+  Widget _buildHomeBody(BuildContext context) {
     final theme = Theme.of(context);
     final colors = theme.colorScheme;
 

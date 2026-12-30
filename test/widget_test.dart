@@ -22,6 +22,7 @@ import 'package:mentora/services/mentora_service.dart';
 import 'package:mentora/theme/app_colors.dart';
 import 'package:mentora/theme/app_theme.dart';
 import 'package:mentora/widgets/learning_record_card.dart';
+import 'package:mentora/widgets/loading_state_view.dart';
 import 'package:mentora/widgets/mentora_logo.dart';
 import 'package:mentora/widgets/saved_selection_card.dart';
 import 'package:mentora/widgets/subject_filter_bar.dart';
@@ -960,5 +961,123 @@ void main() {
 
     expect(find.byType(MyRecordsScreen), findsOneWidget);
     expect(service.records, isEmpty);
+  });
+
+  testWidgets('Loading indicator, empty states, and unavailable data messages render clearly', (
+    WidgetTester tester,
+  ) async {
+    final loadingService = MentoraService(initialLoading: true);
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: AppTheme.light,
+        home: MainShell(
+          initialTab: AppTab.home,
+          service: loadingService,
+        ),
+      ),
+    );
+    expect(find.byType(LoadingStateView), findsOneWidget);
+    expect(find.text('Loading Mentora...'), findsOneWidget);
+
+    final emptyService = MentoraService(initialTutors: const []);
+    await tester.pumpWidget(
+      MaterialApp(
+        key: const ValueKey<String>('empty-app'),
+        theme: AppTheme.light,
+        home: MainShell(
+          initialTab: AppTab.home,
+          service: emptyService,
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(
+      find.text(
+        'No subjects available yet. Add a tutor to populate your summary.',
+      ),
+      findsOneWidget,
+    );
+
+    final service = MentoraService();
+    final ananya = service.findTutorById('tutor-1')!;
+    service.saveTutorSelection(ananya, decisionNote: 'Preferred math mentor');
+    service.deleteTutor('tutor-1');
+
+    await tester.pumpWidget(
+      MaterialApp(
+        key: const ValueKey<String>('records-unavailable'),
+        theme: AppTheme.light,
+        home: MainShell(
+          initialTab: AppTab.myRecords,
+          service: service,
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(
+      find.text(
+        'This tutor profile is no longer available on the Tutor Board.',
+      ),
+      findsOneWidget,
+    );
+
+    await tester.pumpWidget(
+      MaterialApp(
+        key: const ValueKey<String>('missing-tutor-profile'),
+        theme: AppTheme.light,
+        home: TutorProfileScreen(
+          tutor: ananya,
+          service: service,
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('Tutor Profile Unavailable'), findsOneWidget);
+
+    await tester.pumpWidget(
+      MaterialApp(
+        key: const ValueKey<String>('empty-video-profile'),
+        theme: AppTheme.light,
+        home: TutorProfileScreen(
+          tutor: service.findTutorById('tutor-4')!,
+          service: service,
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    final profileScrollable = find
+        .descendant(
+          of: find.byType(TutorProfileScreen),
+          matching: find.byType(Scrollable),
+        )
+        .first;
+    final emptyVideoBanner = find.text(
+      'No lesson video URL added yet. Enter or paste an http:// or https:// link above.',
+    );
+    await tester.scrollUntilVisible(
+      emptyVideoBanner,
+      200,
+      scrollable: profileScrollable,
+    );
+    expect(emptyVideoBanner, findsOneWidget);
+
+    await tester.pumpWidget(
+      MaterialApp(
+        key: const ValueKey<String>('missing-record-detail'),
+        theme: AppTheme.light,
+        home: RecordDetailScreen(
+          record: LearningRecord(
+            id: 'missing-rec',
+            title: 'Missing Entry',
+            tutorName: 'Unknown',
+            subject: 'Physics',
+            sessionDate: DateTime(2026, 12, 30),
+          ),
+          service: service,
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('Record Unavailable'), findsOneWidget);
   });
 }

@@ -28,7 +28,7 @@ class MainShell extends StatefulWidget {
 
 class _MainShellState extends State<MainShell> {
   final PageStorageBucket _storageBucket = PageStorageBucket();
-  late final MentoraService _service;
+  late MentoraService _service;
   late AppTab _currentTab;
 
   @override
@@ -36,6 +36,14 @@ class _MainShellState extends State<MainShell> {
     super.initState();
     _service = widget.service ?? MentoraService();
     _currentTab = widget.initialTab;
+  }
+
+  @override
+  void didUpdateWidget(covariant MainShell oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.service != null && widget.service != oldWidget.service) {
+      _service = widget.service!;
+    }
   }
 
   void _selectTab(AppTab tab) {

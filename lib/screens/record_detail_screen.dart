@@ -5,12 +5,15 @@ import '../routes/app_routes.dart';
 import '../services/mentora_service.dart';
 import '../widgets/animated_fade_slide.dart';
 import '../widgets/delete_tutor_dialog.dart';
+import '../widgets/empty_state_view.dart';
+import '../widgets/loading_state_view.dart';
 import '../widgets/mentora_card.dart';
 import '../widgets/section_header.dart';
+import '../widgets/unavailable_banner.dart';
 import 'record_form_screen.dart';
 
 /// Displays complete details for a learning or decision [LearningRecord].
-class RecordDetailScreen extends StatelessWidget {
+class RecordDetailScreen extends StatefulWidget {
   /// Creates a [RecordDetailScreen].
   const RecordDetailScreen({
     super.key,
@@ -24,13 +27,17 @@ class RecordDetailScreen extends StatelessWidget {
   /// Optional shared service enabling live updates, editing, and deletion.
   final MentoraService? service;
 
-  LearningRecord _resolveRecord() =>
-      service?.findRecordById(record.id) ?? record;
+  @override
+  State<RecordDetailScreen> createState() => _RecordDetailScreenState();
+}
+
+class _RecordDetailScreenState extends State<RecordDetailScreen> {
+  bool _isDeleted = false;
 
   void _openEdit(BuildContext context, LearningRecord current) {
     Navigator.of(context).push(
       AppRoutes.smoothRoute<LearningRecord>(
-        RecordFormScreen(initialRecord: current, service: service),
+        RecordFormScreen(initialRecord: current, service: widget.service),
       ),
     );
   }
@@ -46,7 +53,8 @@ class RecordDetailScreen extends StatelessWidget {
           'Remove "${current.displayTitle}" from My Records? This action cannot be undone.',
     );
     if (!confirmed || !context.mounted) return;
-    service?.deleteRecord(current.id);
+    _isDeleted = true;
+    widget.service?.deleteRecord(current.id);
     ScaffoldMessenger.of(context).showSnackBar(
       const SnackBar(content: Text('Record deleted')),
     );
@@ -86,7 +94,7 @@ class RecordDetailScreen extends StatelessWidget {
             onPressed: () => _openEdit(context, current),
             icon: const Icon(Icons.edit_outlined),
           ),
-          if (service != null)
+          if (widget.service != null)
             IconButton(
               tooltip: 'Delete Record',
               onPressed: () => _confirmDelete(context, current),
@@ -159,12 +167,16 @@ class RecordDetailScreen extends StatelessWidget {
                   _buildDetailRow(
                     context,
                     label: 'Tutor',
-                    value: current.tutorName,
+                    value: current.tutorName.trim().isNotEmpty
+                        ? current.tutorName
+                        : 'Tutor not specified',
                   ),
                   _buildDetailRow(
                     context,
                     label: 'Subject',
-                    value: current.subject,
+                    value: current.subject.trim().isNotEmpty
+                        ? current.subject
+                        : 'Subject not specified',
                   ),
                   if (current.durationMinutes > 0)
                     _buildDetailRow(
@@ -173,15 +185,19 @@ class RecordDetailScreen extends StatelessWidget {
                       value: '${current.durationMinutes} minutes',
                     ),
                   Text('Notes', style: theme.textTheme.labelMedium),
-                  const SizedBox(height: 4),
-                  Text(
-                    current.notes.trim().isNotEmpty
-                        ? current.notes
-                        : 'No notes recorded.',
-                    style: theme.textTheme.bodyMedium?.copyWith(
-                      color: colors.onSurfaceVariant,
+                  const SizedBox(height: 6),
+                  if (current.notes.trim().isEmpty)
+                    const UnavailableBanner(
+                      icon: Icons.notes_outlined,
+                      message: 'No study or decision notes recorded yet.',
+                    )
+                  else
+                    Text(
+                      current.notes,
+                      style: theme.textTheme.bodyMedium?.copyWith(
+                        color: colors.onSurfaceVariant,
+                      ),
                     ),
-                  ),
                 ],
               ),
             ),
@@ -193,14 +209,39 @@ class RecordDetailScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final activeService = service;
+    final activeService = widget.service;
     if (activeService == null) {
-      return _buildScaffold(context, record);
+      return _buildScaffold(context, widget.record);
     }
 
     return ListenableBuilder(
       listenable: activeService,
-      builder: (context, child) => _buildScaffold(context, _resolveRecord()),
+      builder: (context, child) {
+        if (activeService.isLoading) {
+          return Scaffold(
+            appBar: AppBar(title: const Text('Record Details')),
+            body: const LoadingStateView(
+              title: 'Loading Record Details...',
+              message: 'Fetching session notes and record details.',
+            ),
+          );
+        }
+        final persistedRecord = activeService.findRecordById(widget.record.id);
+        if (persistedRecord == null && !_isDeleted) {
+          return Scaffold(
+            appBar: AppBar(title: const Text('Record Details')),
+            body: EmptyStateView(
+              icon: Icons.note_outlined,
+              title: 'Record Unavailable',
+              message:
+                  'This learning or decision record was removed or is no longer available.',
+              actionLabel: 'Go Back',
+              onAction: () => Navigator.of(context).pop(),
+            ),
+          );
+        }
+        return _buildScaffold(context, persistedRecord ?? widget.record);
+      },
     );
   }
 }

@@ -9,9 +9,12 @@ import '../services/mentora_service.dart';
 import '../utils/form_validators.dart';
 import '../widgets/animated_fade_slide.dart';
 import '../widgets/delete_tutor_dialog.dart';
+import '../widgets/empty_state_view.dart';
+import '../widgets/loading_state_view.dart';
 import '../widgets/mentora_card.dart';
 import '../widgets/save_selection_dialog.dart';
 import '../widgets/section_header.dart';
+import '../widgets/unavailable_banner.dart';
 import 'edit_tutor_screen.dart';
 
 /// Detailed profile screen displaying tutor info, subject, description, and an editable video URL.
@@ -41,6 +44,7 @@ class _TutorProfileScreenState extends State<TutorProfileScreen> {
   final _formKey = GlobalKey<FormState>();
   late final TextEditingController _videoUrlController;
   late final ExternalUrlLauncher _urlLauncher;
+  bool _isDeleted = false;
 
   @override
   void initState() {
@@ -139,6 +143,7 @@ class _TutorProfileScreenState extends State<TutorProfileScreen> {
       tutorName: tutor.name,
     );
     if (!confirmed || !mounted) return;
+    _isDeleted = true;
     widget.service?.deleteTutor(tutor.id);
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(content: Text('${tutor.name} deleted')),
@@ -270,13 +275,19 @@ class _TutorProfileScreenState extends State<TutorProfileScreen> {
           Text(tutor.subject, style: theme.textTheme.titleMedium),
           const SizedBox(height: 14),
           Text('Description', style: theme.textTheme.labelMedium),
-          const SizedBox(height: 4),
-          Text(
-            tutor.description,
-            style: theme.textTheme.bodyMedium?.copyWith(
-              color: colors.onSurfaceVariant,
+          const SizedBox(height: 6),
+          if (tutor.description.trim().isEmpty)
+            const UnavailableBanner(
+              icon: Icons.description_outlined,
+              message: 'No tutor description has been added yet.',
+            )
+          else
+            Text(
+              tutor.description,
+              style: theme.textTheme.bodyMedium?.copyWith(
+                color: colors.onSurfaceVariant,
+              ),
             ),
-          ),
         ],
       ),
     );
@@ -343,22 +354,36 @@ class _TutorProfileScreenState extends State<TutorProfileScreen> {
                 final hasValidUrl =
                     FormValidators.parseValidHttpUri(value.text) != null;
                 final hasAnyText = value.text.trim().isNotEmpty;
-                return Row(
+                return Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    Expanded(
-                      child: OutlinedButton.icon(
-                        onPressed: hasAnyText ? _deleteVideoUrl : null,
-                        icon: const Icon(Icons.delete_outline_rounded),
-                        label: const Text('Delete URL'),
+                    if (!hasAnyText) ...[
+                      const UnavailableBanner(
+                        icon: Icons.videocam_off_outlined,
+                        message:
+                            'No lesson video URL added yet. Enter or paste an http:// or https:// link above.',
                       ),
-                    ),
-                    const SizedBox(width: 10),
-                    Expanded(
-                      child: FilledButton.tonalIcon(
-                        onPressed: hasValidUrl ? _openVideoExternally : null,
-                        icon: const Icon(Icons.open_in_new_rounded),
-                        label: const Text('Open External'),
-                      ),
+                      const SizedBox(height: 10),
+                    ],
+                    Row(
+                      children: [
+                        Expanded(
+                          child: OutlinedButton.icon(
+                            onPressed: hasAnyText ? _deleteVideoUrl : null,
+                            icon: const Icon(Icons.delete_outline_rounded),
+                            label: const Text('Delete URL'),
+                          ),
+                        ),
+                        const SizedBox(width: 10),
+                        Expanded(
+                          child: FilledButton.tonalIcon(
+                            onPressed:
+                                hasValidUrl ? _openVideoExternally : null,
+                            icon: const Icon(Icons.open_in_new_rounded),
+                            label: const Text('Open External'),
+                          ),
+                        ),
+                      ],
                     ),
                   ],
                 );
@@ -496,7 +521,32 @@ class _TutorProfileScreenState extends State<TutorProfileScreen> {
 
     return ListenableBuilder(
       listenable: service,
-      builder: (context, child) => _buildScaffold(context, _resolveTutor()),
+      builder: (context, child) {
+        if (service.isLoading) {
+          return Scaffold(
+            appBar: AppBar(title: const Text('Tutor Profile')),
+            body: const LoadingStateView(
+              title: 'Loading Tutor Profile...',
+              message: 'Fetching tutor information and video links.',
+            ),
+          );
+        }
+        final persistedTutor = service.findTutorById(widget.tutor.id);
+        if (persistedTutor == null && !_isDeleted) {
+          return Scaffold(
+            appBar: AppBar(title: const Text('Tutor Profile')),
+            body: EmptyStateView(
+              icon: Icons.person_off_outlined,
+              title: 'Tutor Profile Unavailable',
+              message:
+                  '${widget.tutor.name} is no longer available on the Tutor Board.',
+              actionLabel: 'Go Back',
+              onAction: () => Navigator.of(context).pop(),
+            ),
+          );
+        }
+        return _buildScaffold(context, persistedTutor ?? widget.tutor);
+      },
     );
   }
 }

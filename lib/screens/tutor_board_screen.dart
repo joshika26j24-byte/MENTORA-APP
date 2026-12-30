@@ -7,6 +7,7 @@ import '../services/mentora_service.dart';
 import '../widgets/animated_fade_slide.dart';
 import '../widgets/delete_tutor_dialog.dart';
 import '../widgets/empty_state_view.dart';
+import '../widgets/loading_state_view.dart';
 import '../widgets/save_selection_dialog.dart';
 import '../widgets/section_header.dart';
 import '../widgets/subject_filter_bar.dart';
@@ -122,6 +123,13 @@ class _TutorBoardScreenState extends State<TutorBoardScreen> {
   }
 
   Widget _buildBoard(BuildContext context, MentoraService? activeService) {
+    if (activeService != null && activeService.isLoading) {
+      return const LoadingStateView(
+        title: 'Loading Tutor Board...',
+        message: 'Fetching mentor profiles and subject filters.',
+      );
+    }
+
     final allTutors = activeService?.tutors ?? const <Tutor>[];
     if (allTutors.isEmpty) {
       return Padding(
@@ -210,6 +218,9 @@ class _TutorBoardScreenState extends State<TutorBoardScreen> {
                       'No tutors matched the current search or subject filter.',
                   actionLabel: emptyActionLabel,
                   onAction: emptyAction,
+                  secondaryActionLabel:
+                      widget.onAddTutor != null ? 'Add Tutor' : null,
+                  onSecondaryAction: widget.onAddTutor,
                 )
               : ListView.separated(
                   key: const PageStorageKey<String>('tutor_board_screen'),

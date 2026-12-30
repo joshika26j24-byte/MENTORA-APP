@@ -9,6 +9,7 @@ import '../widgets/animated_fade_slide.dart';
 import '../widgets/delete_tutor_dialog.dart';
 import '../widgets/empty_state_view.dart';
 import '../widgets/learning_record_card.dart';
+import '../widgets/loading_state_view.dart';
 import '../widgets/mentora_card.dart';
 import '../widgets/saved_selection_card.dart';
 import '../widgets/section_header.dart';
@@ -123,6 +124,13 @@ class MyRecordsScreen extends StatelessWidget {
   }
 
   Widget _buildContent(BuildContext context, MentoraService? activeService) {
+    if (activeService != null && activeService.isLoading) {
+      return const LoadingStateView(
+        title: 'Loading My Records...',
+        message: 'Fetching saved tutor selections and learning records.',
+      );
+    }
+
     final selections = activeService?.savedSelections ?? const <TutorSelection>[];
     final records = activeService?.records ?? const <LearningRecord>[];
 
@@ -172,6 +180,8 @@ class MyRecordsScreen extends StatelessWidget {
               index: i + 2,
               child: SavedSelectionCard(
                 selection: selections[i],
+                isTutorAvailable: activeService != null &&
+                    activeService.findTutorById(selections[i].tutorId) != null,
                 onTap: activeService != null
                     ? () => _openSelectedTutor(
                         context,

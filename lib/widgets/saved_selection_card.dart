@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../models/learning_record.dart';
 import '../models/tutor_selection.dart';
 import 'mentora_card.dart';
+import 'unavailable_banner.dart';
 
 /// Displays a saved [TutorSelection] card inside My Records.
 class SavedSelectionCard extends StatelessWidget {
@@ -10,12 +11,16 @@ class SavedSelectionCard extends StatelessWidget {
   const SavedSelectionCard({
     super.key,
     required this.selection,
+    this.isTutorAvailable = true,
     this.onTap,
     this.onRemove,
   });
 
   /// Saved tutor selection displayed by this card.
   final TutorSelection selection;
+
+  /// Whether the referenced tutor still exists on the Tutor Board.
+  final bool isTutorAvailable;
 
   /// Optional tap callback, e.g. to open the tutor's profile.
   final VoidCallback? onTap;
@@ -28,10 +33,15 @@ class SavedSelectionCard extends StatelessWidget {
     final theme = Theme.of(context);
     final colors = theme.colorScheme;
     final hasNote = selection.decisionNote.trim().isNotEmpty;
+    final fallbackText = selection.description.trim().isNotEmpty
+        ? selection.description
+        : 'No decision note saved yet.';
 
     return MentoraCard(
       onTap: onTap,
-      borderColor: colors.primary.withValues(alpha: 0.3),
+      borderColor: isTutorAvailable
+          ? colors.primary.withValues(alpha: 0.3)
+          : colors.outlineVariant,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -82,7 +92,7 @@ class SavedSelectionCard extends StatelessWidget {
               borderRadius: BorderRadius.circular(10),
             ),
             child: Text(
-              hasNote ? selection.decisionNote : selection.description,
+              hasNote ? selection.decisionNote : fallbackText,
               style: theme.textTheme.bodyMedium?.copyWith(
                 color: hasNote ? colors.onSurface : colors.onSurfaceVariant,
               ),
@@ -90,6 +100,14 @@ class SavedSelectionCard extends StatelessWidget {
               overflow: TextOverflow.ellipsis,
             ),
           ),
+          if (!isTutorAvailable) ...[
+            const SizedBox(height: 10),
+            const UnavailableBanner(
+              icon: Icons.person_off_outlined,
+              message:
+                  'This tutor profile is no longer available on the Tutor Board.',
+            ),
+          ],
         ],
       ),
     );

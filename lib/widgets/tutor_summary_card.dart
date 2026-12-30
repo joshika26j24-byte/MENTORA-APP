@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import 'mentora_card.dart';
+import 'unavailable_banner.dart';
 
 /// Displays an overview of registered tutors, subjects, and linked videos.
 class TutorSummaryCard extends StatelessWidget {
@@ -99,7 +100,14 @@ class TutorSummaryCard extends StatelessWidget {
               ),
             ],
           ),
-          if (subjects.isNotEmpty) ...[
+          if (subjects.isEmpty) ...[
+            const SizedBox(height: 14),
+            const UnavailableBanner(
+              icon: Icons.auto_stories_outlined,
+              message:
+                  'No subjects available yet. Add a tutor to populate your summary.',
+            ),
+          ] else ...[
             const SizedBox(height: 14),
             Wrap(
               spacing: 8,
