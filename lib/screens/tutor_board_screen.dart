@@ -1,10 +1,12 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../models/tutor.dart';
+import '../routes/app_routes.dart';
 import '../services/mentora_service.dart';
 import '../widgets/empty_state_view.dart';
 import '../widgets/section_header.dart';
 import '../widgets/tutor_profile_card.dart';
+import 'tutor_profile_screen.dart';
 
 /// Displays the directory of tutor profiles in clean Material 3 cards.
 class TutorBoardScreen extends StatelessWidget {
@@ -59,7 +61,14 @@ class TutorBoardScreen extends StatelessWidget {
           );
         }
         final tutor = tutors[index - 1];
-        return TutorProfileCard(tutor: tutor);
+        return TutorProfileCard(
+          tutor: tutor,
+          onTap: () => Navigator.of(context).push(
+            AppRoutes.smoothRoute<void>(
+              TutorProfileScreen(tutor: tutor, service: service),
+            ),
+          ),
+        );
       },
     );
   }

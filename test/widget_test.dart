@@ -9,6 +9,7 @@ import 'package:mentora/screens/main_shell.dart';
 import 'package:mentora/screens/my_records_screen.dart';
 import 'package:mentora/screens/splash_screen.dart';
 import 'package:mentora/screens/tutor_board_screen.dart';
+import 'package:mentora/screens/tutor_profile_screen.dart';
 import 'package:mentora/services/mentora_service.dart';
 import 'package:mentora/theme/app_colors.dart';
 import 'package:mentora/theme/app_theme.dart';
@@ -137,5 +138,71 @@ void main() {
     await tester.tap(find.text('Register Tutor'));
     await tester.pumpAndSettle();
     expect(find.byType(AddTutorScreen), findsOneWidget);
+  });
+
+  testWidgets('TutorProfileScreen displays details and saves edited video URL', (
+    WidgetTester tester,
+  ) async {
+    final service = MentoraService();
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: AppTheme.light,
+        home: MainShell(
+          initialTab: AppTab.tutorBoard,
+          service: service,
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    final danielCard = find.text('Daniel Joseph');
+    await tester.scrollUntilVisible(danielCard, 200);
+    await tester.ensureVisible(danielCard);
+    await tester.pumpAndSettle();
+    await tester.tap(danielCard);
+    await tester.pumpAndSettle();
+
+    expect(find.byType(TutorProfileScreen), findsOneWidget);
+    expect(find.text('English Literature'), findsWidgets);
+    expect(
+      find.text(
+        'Supports academic writing, critical reading, and clear structured essay composition.',
+      ),
+      findsOneWidget,
+    );
+
+    final urlField = find.byType(TextFormField);
+    final saveButton = find.text('Save Video URL');
+    final profileScrollable = find
+        .descendant(
+          of: find.byType(TutorProfileScreen),
+          matching: find.byType(Scrollable),
+        )
+        .first;
+    await tester.scrollUntilVisible(
+      saveButton,
+      200,
+      scrollable: profileScrollable,
+    );
+    await tester.ensureVisible(saveButton);
+    await tester.pumpAndSettle();
+    await tester.enterText(urlField, 'invalid-url');
+    await tester.tap(saveButton);
+    await tester.pumpAndSettle();
+    expect(
+      find.text('Enter a valid http:// or https:// video URL'),
+      findsOneWidget,
+    );
+
+    await tester.enterText(urlField, 'https://youtu.be/daniel-english');
+    await tester.tap(saveButton);
+    await tester.pumpAndSettle();
+
+    expect(service.findTutorById('tutor-4')?.videoUrl, 'https://youtu.be/daniel-english');
+
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+    expect(find.byType(TutorBoardScreen), findsOneWidget);
+    expect(find.text('No video URL yet'), findsNothing);
   });
 }
