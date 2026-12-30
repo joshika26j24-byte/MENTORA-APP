@@ -280,10 +280,39 @@ class MentoraService extends ChangeNotifier {
     return removed;
   }
 
+  /// Returns the record matching [recordId], or `null` if not found.
+  LearningRecord? findRecordById(String recordId) {
+    for (final record in _records) {
+      if (record.id == recordId) return record;
+    }
+    return null;
+  }
+
   /// Adds a learning or decision [record], persists locally, and notifies listeners.
   void addRecord(LearningRecord record) {
     _records.insert(0, record);
     _persistRecords();
     notifyListeners();
+  }
+
+  /// Replaces an existing record matching [updatedRecord.id], persists, and notifies listeners.
+  void updateRecord(LearningRecord updatedRecord) {
+    final index = _records.indexWhere((record) => record.id == updatedRecord.id);
+    if (index == -1) return;
+    _records[index] = updatedRecord;
+    _persistRecords();
+    notifyListeners();
+  }
+
+  /// Removes the record matching [recordId], persists, and returns `true` if removed.
+  bool deleteRecord(String recordId) {
+    final initialLength = _records.length;
+    _records.removeWhere((record) => record.id == recordId);
+    final removed = _records.length != initialLength;
+    if (removed) {
+      _persistRecords();
+      notifyListeners();
+    }
+    return removed;
   }
 }

@@ -106,4 +106,16 @@ abstract final class FormValidators {
     }
     return null;
   }
+
+  /// Validates an optional session duration in whole minutes (`0`–`600`).
+  static String? validateOptionalMinutes(String? value) {
+    final trimmed = value?.trim() ?? '';
+    if (trimmed.isEmpty) return null;
+
+    final parsed = int.tryParse(trimmed);
+    if (parsed == null || parsed < 0 || parsed > 600) {
+      return 'Enter minutes as a whole number between 0 and 600.';
+    }
+    return null;
+  }
 }

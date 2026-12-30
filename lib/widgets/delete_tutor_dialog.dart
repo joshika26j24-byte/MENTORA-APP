@@ -1,9 +1,10 @@
 import 'package:material_ui/material_ui.dart';
 
-/// Prompts the user to confirm deletion of [tutorName].
-Future<bool> showDeleteTutorDialog(
+/// Shows a reusable destructive-action confirmation dialog.
+Future<bool> showConfirmDeleteDialog(
   BuildContext context, {
-  required String tutorName,
+  required String title,
+  required String message,
 }) async {
   final colors = Theme.of(context).colorScheme;
 
@@ -15,10 +16,8 @@ Future<bool> showDeleteTutorDialog(
         color: colors.error,
         size: 28,
       ),
-      title: const Text('Delete Tutor?'),
-      content: Text(
-        'Remove $tutorName from the Tutor Board? This action cannot be undone.',
-      ),
+      title: Text(title),
+      content: Text(message),
       actions: [
         TextButton(
           onPressed: () => Navigator.of(dialogContext).pop(false),
@@ -37,4 +36,17 @@ Future<bool> showDeleteTutorDialog(
   );
 
   return confirmed ?? false;
+}
+
+/// Prompts the user to confirm deletion of [tutorName].
+Future<bool> showDeleteTutorDialog(
+  BuildContext context, {
+  required String tutorName,
+}) {
+  return showConfirmDeleteDialog(
+    context,
+    title: 'Delete Tutor?',
+    message:
+        'Remove $tutorName from the Tutor Board? This action cannot be undone.',
+  );
 }
