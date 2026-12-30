@@ -205,7 +205,7 @@ void main() {
     await tester.tap(saveButton);
     await tester.pumpAndSettle();
     expect(
-      find.text('Enter a valid http:// or https:// video URL'),
+      find.text('Video link must start with http:// or https://.'),
       findsOneWidget,
     );
 
@@ -249,14 +249,18 @@ void main() {
       200,
       scrollable: addScrollable,
     );
+    await tester.pump(const Duration(seconds: 5));
     await tester.ensureVisible(saveButton);
     await tester.pumpAndSettle();
     await tester.tap(saveButton);
     await tester.pumpAndSettle();
 
-    expect(find.text('Tutor Name is required'), findsOneWidget);
-    expect(find.text('Subject is required'), findsOneWidget);
-    expect(find.text('Description is required'), findsOneWidget);
+    expect(find.text('Please enter the tutor’s name.'), findsOneWidget);
+    expect(find.text('Please enter the subject taught.'), findsOneWidget);
+    expect(
+      find.text('Please provide a brief tutor description.'),
+      findsOneWidget,
+    );
 
     await tester.enterText(
       find.widgetWithText(TextFormField, 'Tutor Name'),
@@ -275,6 +279,7 @@ void main() {
       'https://youtu.be/priya-chemistry',
     );
 
+    await tester.pump(const Duration(seconds: 5));
     await tester.ensureVisible(saveButton);
     await tester.pumpAndSettle();
     await tester.tap(saveButton);
@@ -644,6 +649,63 @@ void main() {
     expect(
       restartedSession.findTutorById('tutor-4')?.videoUrl,
       'https://youtu.be/daniel-persisted',
+    );
+  });
+
+  testWidgets('Form validation provides user-friendly errors for tutor details and URLs', (
+    WidgetTester tester,
+  ) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: AppTheme.light,
+        home: MainShell(
+          initialTab: AppTab.addTutor,
+          service: MentoraService(),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.enterText(
+      find.widgetWithText(TextFormField, 'Tutor Name'),
+      '1234',
+    );
+    await tester.enterText(
+      find.widgetWithText(TextFormField, 'Subject'),
+      'A',
+    );
+    await tester.enterText(
+      find.widgetWithText(TextFormField, 'Description'),
+      'Too short',
+    );
+    await tester.enterText(
+      find.widgetWithText(TextFormField, 'Video URL'),
+      'https://you tube.com/watch',
+    );
+    await tester.pumpAndSettle();
+
+    expect(
+      find.text('Please enter a valid name using letters.'),
+      findsOneWidget,
+    );
+    expect(
+      find.text('Subject must be at least 2 characters.'),
+      findsOneWidget,
+    );
+    expect(
+      find.text('Description should be at least 10 characters long.'),
+      findsOneWidget,
+    );
+    expect(find.text('Video URL cannot contain spaces.'), findsOneWidget);
+
+    await tester.enterText(
+      find.widgetWithText(TextFormField, 'Video URL'),
+      'https://localhost',
+    );
+    await tester.pumpAndSettle();
+    expect(
+      find.text('Enter a complete web link, like https://youtube.com/...'),
+      findsOneWidget,
     );
   });
 }

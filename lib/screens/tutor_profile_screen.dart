@@ -98,12 +98,14 @@ class _TutorProfileScreenState extends State<TutorProfileScreen> {
 
   Future<void> _openVideoExternally() async {
     final raw = _videoUrlController.text.trim();
-    if (FormValidators.parseValidHttpUri(raw) == null) {
+    final validationError = FormValidators.validateVideoUrl(
+      raw,
+      allowEmpty: false,
+    );
+    if (validationError != null) {
       _formKey.currentState?.validate();
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Enter a valid http:// or https:// video URL'),
-        ),
+        SnackBar(content: Text(validationError)),
       );
       return;
     }
@@ -258,6 +260,7 @@ class _TutorProfileScreenState extends State<TutorProfileScreen> {
     return MentoraCard(
       child: Form(
         key: _formKey,
+        autovalidateMode: AutovalidateMode.onUserInteraction,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [

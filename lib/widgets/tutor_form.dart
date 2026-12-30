@@ -101,7 +101,14 @@ class _TutorFormState extends State<TutorForm> {
   }
 
   void _handleSubmit() {
-    if (!(_formKey.currentState?.validate() ?? false)) return;
+    if (!(_formKey.currentState?.validate() ?? false)) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Please fix the highlighted tutor details before saving.'),
+        ),
+      );
+      return;
+    }
 
     final data = TutorFormData(
       name: _nameController.text.trim(),
@@ -129,6 +136,7 @@ class _TutorFormState extends State<TutorForm> {
     return MentoraCard(
       child: Form(
         key: _formKey,
+        autovalidateMode: AutovalidateMode.onUserInteraction,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
@@ -144,10 +152,7 @@ class _TutorFormState extends State<TutorForm> {
                   color: colors.primary,
                 ),
               ),
-              validator: (value) => FormValidators.validateRequired(
-                value,
-                fieldName: 'Tutor Name',
-              ),
+              validator: FormValidators.validateTutorName,
             ),
             const SizedBox(height: 14),
             TextFormField(
@@ -162,10 +167,7 @@ class _TutorFormState extends State<TutorForm> {
                   color: colors.secondary,
                 ),
               ),
-              validator: (value) => FormValidators.validateRequired(
-                value,
-                fieldName: 'Subject',
-              ),
+              validator: FormValidators.validateSubject,
             ),
             const SizedBox(height: 14),
             TextFormField(
@@ -177,6 +179,7 @@ class _TutorFormState extends State<TutorForm> {
                 labelText: 'Description',
                 hintText:
                     'Describe teaching background, topics, and focus areas',
+                helperText: 'At least 10 characters so learners know what to expect',
                 alignLabelWithHint: true,
                 prefixIcon: Padding(
                   padding: const EdgeInsets.only(bottom: 40),
@@ -186,11 +189,7 @@ class _TutorFormState extends State<TutorForm> {
                   ),
                 ),
               ),
-              validator: (value) => FormValidators.validateRequired(
-                value,
-                fieldName: 'Description',
-                minLength: 10,
-              ),
+              validator: FormValidators.validateDescription,
             ),
             const SizedBox(height: 14),
             TextFormField(
@@ -200,6 +199,7 @@ class _TutorFormState extends State<TutorForm> {
               decoration: InputDecoration(
                 labelText: 'Video URL',
                 hintText: 'https://www.youtube.com/watch?v=...',
+                helperText: 'Optional http:// or https:// lesson video link',
                 prefixIcon: Icon(
                   Icons.ondemand_video_outlined,
                   color: colors.tertiary,
