@@ -10,8 +10,8 @@ import '../widgets/section_header.dart';
 import '../widgets/tutor_profile_card.dart';
 import 'tutor_profile_screen.dart';
 
-/// Displays the directory of tutor profiles in clean Material 3 cards.
-class TutorBoardScreen extends StatelessWidget {
+/// Displays the directory of tutor profiles with instant search by name or subject.
+class TutorBoardScreen extends StatefulWidget {
   /// Creates a [TutorBoardScreen].
   const TutorBoardScreen({
     super.key,
@@ -29,20 +29,61 @@ class TutorBoardScreen extends StatelessWidget {
   /// Optional URL launcher passed to opened tutor profiles.
   final ExternalUrlLauncher? urlLauncher;
 
+  @override
+  State<TutorBoardScreen> createState() => _TutorBoardScreenState();
+}
+
+class _TutorBoardScreenState extends State<TutorBoardScreen> {
+  final TextEditingController _searchController = TextEditingController();
+  String _searchQuery = '';
+
+  @override
+  void dispose() {
+    _searchController.dispose();
+    super.dispose();
+  }
+
+  void _clearSearch() {
+    _searchController.clear();
+    setState(() => _searchQuery = '');
+  }
+
   Future<void> _confirmDelete(BuildContext context, Tutor tutor) async {
     final confirmed = await showDeleteTutorDialog(
       context,
       tutorName: tutor.name,
     );
     if (!confirmed || !context.mounted) return;
-    service?.deleteTutor(tutor.id);
+    widget.service?.deleteTutor(tutor.id);
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(content: Text('${tutor.name} deleted')),
     );
   }
 
-  Widget _buildBoard(List<Tutor> tutors) {
-    if (tutors.isEmpty) {
+  Widget _buildSearchField(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+
+    return TextField(
+      controller: _searchController,
+      onChanged: (value) => setState(() => _searchQuery = value),
+      textInputAction: TextInputAction.search,
+      decoration: InputDecoration(
+        hintText: 'Search by tutor name or subject',
+        prefixIcon: Icon(Icons.search_rounded, color: colors.primary),
+        suffixIcon: _searchQuery.isNotEmpty
+            ? IconButton(
+                tooltip: 'Clear search',
+                onPressed: _clearSearch,
+                icon: const Icon(Icons.clear_rounded),
+              )
+            : null,
+      ),
+    );
+  }
+
+  Widget _buildBoard(BuildContext context, MentoraService? activeService) {
+    final allTutors = activeService?.tutors ?? const <Tutor>[];
+    if (allTutors.isEmpty) {
       return Padding(
         padding: const EdgeInsets.all(16),
         child: Column(
@@ -57,8 +98,9 @@ class TutorBoardScreen extends StatelessWidget {
                 icon: Icons.school_outlined,
                 title: 'No tutors listed yet',
                 message: 'Tutors added to Mentora will appear on this board.',
-                actionLabel: onAddTutor != null ? 'Register Tutor' : null,
-                onAction: onAddTutor,
+                actionLabel:
+                    widget.onAddTutor != null ? 'Register Tutor' : null,
+                onAction: widget.onAddTutor,
               ),
             ),
           ],
@@ -66,46 +108,73 @@ class TutorBoardScreen extends StatelessWidget {
       );
     }
 
-    return ListView.separated(
-      key: const PageStorageKey<String>('tutor_board_screen'),
-      padding: const EdgeInsets.all(16),
-      itemCount: tutors.length + 1,
-      separatorBuilder: (context, index) => const SizedBox(height: 12),
-      itemBuilder: (context, index) {
-        if (index == 0) {
-          return SectionHeader(
-            title: 'Tutor Board',
-            subtitle: '${tutors.length} mentors available across subjects',
-          );
-        }
-        final tutor = tutors[index - 1];
-        return TutorProfileCard(
-          tutor: tutor,
-          onTap: () => Navigator.of(context).push(
-            AppRoutes.smoothRoute<void>(
-              TutorProfileScreen(
-                tutor: tutor,
-                service: service,
-                urlLauncher: urlLauncher,
-              ),
-            ),
+    final tutors = activeService!.searchTutors(_searchQuery);
+    final isSearching = _searchQuery.trim().isNotEmpty;
+    final subtitle = isSearching
+        ? 'Showing ${tutors.length} of ${allTutors.length} tutors'
+        : '${allTutors.length} mentors available across subjects';
+
+    return Column(
+      children: [
+        Padding(
+          padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              SectionHeader(title: 'Tutor Board', subtitle: subtitle),
+              const SizedBox(height: 12),
+              _buildSearchField(context),
+            ],
           ),
-          onDelete: service != null ? () => _confirmDelete(context, tutor) : null,
-        );
-      },
+        ),
+        Expanded(
+          child: tutors.isEmpty
+              ? EmptyStateView(
+                  icon: Icons.search_off_rounded,
+                  title: 'No matching tutors',
+                  message:
+                      'No tutors matched "${_searchQuery.trim()}" by name or subject.',
+                  actionLabel: 'Clear Search',
+                  onAction: _clearSearch,
+                )
+              : ListView.separated(
+                  key: const PageStorageKey<String>('tutor_board_screen'),
+                  padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
+                  itemCount: tutors.length,
+                  separatorBuilder: (context, index) =>
+                      const SizedBox(height: 12),
+                  itemBuilder: (context, index) {
+                    final tutor = tutors[index];
+                    return TutorProfileCard(
+                      tutor: tutor,
+                      onTap: () => Navigator.of(context).push(
+                        AppRoutes.smoothRoute<void>(
+                          TutorProfileScreen(
+                            tutor: tutor,
+                            service: activeService,
+                            urlLauncher: widget.urlLauncher,
+                          ),
+                        ),
+                      ),
+                      onDelete: () => _confirmDelete(context, tutor),
+                    );
+                  },
+                ),
+        ),
+      ],
     );
   }
 
   @override
   Widget build(BuildContext context) {
-    final activeService = service;
+    final activeService = widget.service;
     if (activeService == null) {
-      return _buildBoard(const []);
+      return _buildBoard(context, null);
     }
 
     return ListenableBuilder(
       listenable: activeService,
-      builder: (context, child) => _buildBoard(activeService.tutors),
+      builder: (context, child) => _buildBoard(context, activeService),
     );
   }
 }

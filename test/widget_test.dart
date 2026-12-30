@@ -26,6 +26,11 @@ Future<void> _pumpAppPastSplash(WidgetTester tester) async {
   await tester.pumpAndSettle();
 }
 
+Finder _boardScrollable() => find.descendant(
+      of: find.byKey(const PageStorageKey<String>('tutor_board_screen')),
+      matching: find.byType(Scrollable),
+    );
+
 void main() {
   testWidgets('SplashScreen displays branding and transitions smoothly', (
     WidgetTester tester,
@@ -159,7 +164,11 @@ void main() {
     await tester.pumpAndSettle();
 
     final danielCard = find.text('Daniel Joseph');
-    await tester.scrollUntilVisible(danielCard, 200);
+    await tester.scrollUntilVisible(
+      danielCard,
+      200,
+      scrollable: _boardScrollable(),
+    );
     await tester.ensureVisible(danielCard);
     await tester.pumpAndSettle();
     await tester.tap(danielCard);
@@ -272,7 +281,11 @@ void main() {
     expect(find.byType(TutorBoardScreen), findsOneWidget);
 
     final priyaCard = find.text('Dr. Priya Sharma');
-    await tester.scrollUntilVisible(priyaCard, 200);
+    await tester.scrollUntilVisible(
+      priyaCard,
+      200,
+      scrollable: _boardScrollable(),
+    );
     await tester.ensureVisible(priyaCard);
     expect(priyaCard, findsOneWidget);
 
@@ -477,4 +490,46 @@ void main() {
       expect(await launcher.openExternalUrl('not-a-valid-url'), isFalse);
     },
   );
+
+  testWidgets('Instant tutor search filters by name and subject', (
+    WidgetTester tester,
+  ) async {
+    final service = MentoraService();
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: AppTheme.light,
+        home: MainShell(
+          initialTab: AppTab.tutorBoard,
+          service: service,
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    final searchField = find.widgetWithText(
+      TextField,
+      'Search by tutor name or subject',
+    );
+    expect(searchField, findsOneWidget);
+
+    await tester.enterText(searchField, 'meera');
+    await tester.pumpAndSettle();
+    expect(find.text('Meera Nair'), findsOneWidget);
+    expect(find.text('Dr. Ananya Rao'), findsNothing);
+    expect(find.text('Showing 1 of 4 tutors'), findsOneWidget);
+
+    await tester.enterText(searchField, 'PHYSICS');
+    await tester.pumpAndSettle();
+    expect(find.text('Prof. Vikram Menon'), findsOneWidget);
+    expect(find.text('Meera Nair'), findsNothing);
+
+    await tester.enterText(searchField, 'astronomy');
+    await tester.pumpAndSettle();
+    expect(find.text('No matching tutors'), findsOneWidget);
+
+    await tester.tap(find.text('Clear Search'));
+    await tester.pumpAndSettle();
+    expect(find.text('Dr. Ananya Rao'), findsOneWidget);
+    expect(find.text('4 mentors available across subjects'), findsOneWidget);
+  });
 }
