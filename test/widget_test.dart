@@ -1,3 +1,4 @@
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -11,6 +12,7 @@ import 'package:mentora/screens/my_records_screen.dart';
 import 'package:mentora/screens/splash_screen.dart';
 import 'package:mentora/screens/tutor_board_screen.dart';
 import 'package:mentora/screens/tutor_profile_screen.dart';
+import 'package:mentora/services/external_url_launcher.dart';
 import 'package:mentora/services/mentora_service.dart';
 import 'package:mentora/theme/app_colors.dart';
 import 'package:mentora/theme/app_theme.dart';
@@ -396,4 +398,83 @@ void main() {
     expect(service.totalTutors, 2);
     expect(find.text('Prof. Vikram Menon'), findsNothing);
   });
+
+  testWidgets(
+    'TutorProfileScreen supports pasting, deleting, saving, and opening valid URLs externally',
+    (WidgetTester tester) async {
+      final service = MentoraService();
+      final openedUris = <Uri>[];
+      final launcher = ExternalUrlLauncher(
+        opener: (uri) async {
+          openedUris.add(uri);
+          return true;
+        },
+      );
+
+      tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+        SystemChannels.platform,
+        (MethodCall call) async {
+          if (call.method == 'Clipboard.getData') {
+            return <String, dynamic>{
+              'text': 'https://youtu.be/pasted-lesson',
+            };
+          }
+          return null;
+        },
+      );
+      addTearDown(
+        () => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+          SystemChannels.platform,
+          null,
+        ),
+      );
+
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: AppTheme.light,
+          home: TutorProfileScreen(
+            tutor: service.findTutorById('tutor-4')!,
+            service: service,
+            urlLauncher: launcher,
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      final profileScrollable = find
+          .descendant(
+            of: find.byType(TutorProfileScreen),
+            matching: find.byType(Scrollable),
+          )
+          .first;
+      final openButton = find.text('Open External');
+      await tester.scrollUntilVisible(
+        openButton,
+        200,
+        scrollable: profileScrollable,
+      );
+      await tester.ensureVisible(openButton);
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.byTooltip('Paste video URL'));
+      await tester.pumpAndSettle();
+      expect(find.text('https://youtu.be/pasted-lesson'), findsOneWidget);
+
+      await tester.tap(find.text('Save Video URL'));
+      await tester.pumpAndSettle();
+      expect(
+        service.findTutorById('tutor-4')?.videoUrl,
+        'https://youtu.be/pasted-lesson',
+      );
+
+      await tester.tap(openButton);
+      await tester.pumpAndSettle();
+      expect(openedUris, [Uri.parse('https://youtu.be/pasted-lesson')]);
+
+      await tester.tap(find.text('Delete URL'));
+      await tester.pumpAndSettle();
+      expect(service.findTutorById('tutor-4')?.videoUrl, isEmpty);
+      expect(await launcher.openExternalUrl('not-a-valid-url'), isFalse);
+    },
+  );
 }

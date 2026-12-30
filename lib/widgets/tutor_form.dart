@@ -1,3 +1,4 @@
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../models/tutor.dart';
@@ -84,6 +85,19 @@ class _TutorFormState extends State<TutorForm> {
     _descriptionController.dispose();
     _videoUrlController.dispose();
     super.dispose();
+  }
+
+  Future<void> _pasteVideoUrl() async {
+    final data = await Clipboard.getData(Clipboard.kTextPlain);
+    final pasted = data?.text?.trim() ?? '';
+    if (!mounted) return;
+    if (pasted.isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Clipboard is empty')),
+      );
+      return;
+    }
+    _videoUrlController.text = pasted;
   }
 
   void _handleSubmit() {
@@ -190,10 +204,20 @@ class _TutorFormState extends State<TutorForm> {
                   Icons.ondemand_video_outlined,
                   color: colors.tertiary,
                 ),
-                suffixIcon: IconButton(
-                  tooltip: 'Clear video URL',
-                  onPressed: () => _videoUrlController.clear(),
-                  icon: const Icon(Icons.clear_rounded),
+                suffixIcon: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    IconButton(
+                      tooltip: 'Paste video URL',
+                      onPressed: _pasteVideoUrl,
+                      icon: const Icon(Icons.content_paste_rounded),
+                    ),
+                    IconButton(
+                      tooltip: 'Clear video URL',
+                      onPressed: () => _videoUrlController.clear(),
+                      icon: const Icon(Icons.clear_rounded),
+                    ),
+                  ],
                 ),
               ),
               validator: FormValidators.validateVideoUrl,

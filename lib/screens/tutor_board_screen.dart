@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../models/tutor.dart';
 import '../routes/app_routes.dart';
+import '../services/external_url_launcher.dart';
 import '../services/mentora_service.dart';
 import '../widgets/delete_tutor_dialog.dart';
 import '../widgets/empty_state_view.dart';
@@ -16,6 +17,7 @@ class TutorBoardScreen extends StatelessWidget {
     super.key,
     this.service,
     this.onAddTutor,
+    this.urlLauncher,
   });
 
   /// Shared Mentora service supplying registered tutor profiles.
@@ -23,6 +25,9 @@ class TutorBoardScreen extends StatelessWidget {
 
   /// Optional callback to navigate to the Add Tutor screen when empty.
   final VoidCallback? onAddTutor;
+
+  /// Optional URL launcher passed to opened tutor profiles.
+  final ExternalUrlLauncher? urlLauncher;
 
   Future<void> _confirmDelete(BuildContext context, Tutor tutor) async {
     final confirmed = await showDeleteTutorDialog(
@@ -78,7 +83,11 @@ class TutorBoardScreen extends StatelessWidget {
           tutor: tutor,
           onTap: () => Navigator.of(context).push(
             AppRoutes.smoothRoute<void>(
-              TutorProfileScreen(tutor: tutor, service: service),
+              TutorProfileScreen(
+                tutor: tutor,
+                service: service,
+                urlLauncher: urlLauncher,
+              ),
             ),
           ),
           onDelete: service != null ? () => _confirmDelete(context, tutor) : null,

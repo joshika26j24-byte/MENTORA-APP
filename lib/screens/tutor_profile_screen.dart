@@ -1,7 +1,9 @@
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../models/tutor.dart';
 import '../routes/app_routes.dart';
+import '../services/external_url_launcher.dart';
 import '../services/mentora_service.dart';
 import '../utils/form_validators.dart';
 import '../widgets/delete_tutor_dialog.dart';
@@ -16,6 +18,7 @@ class TutorProfileScreen extends StatefulWidget {
     super.key,
     required this.tutor,
     this.service,
+    this.urlLauncher,
   });
 
   /// Initial tutor profile to display.
@@ -24,6 +27,9 @@ class TutorProfileScreen extends StatefulWidget {
   /// Optional shared service for persisting video URL updates.
   final MentoraService? service;
 
+  /// Optional launcher used to open valid video URLs externally.
+  final ExternalUrlLauncher? urlLauncher;
+
   @override
   State<TutorProfileScreen> createState() => _TutorProfileScreenState();
 }
@@ -31,10 +37,12 @@ class TutorProfileScreen extends StatefulWidget {
 class _TutorProfileScreenState extends State<TutorProfileScreen> {
   final _formKey = GlobalKey<FormState>();
   late final TextEditingController _videoUrlController;
+  late final ExternalUrlLauncher _urlLauncher;
 
   @override
   void initState() {
     super.initState();
+    _urlLauncher = widget.urlLauncher ?? const ExternalUrlLauncher();
     final current = _resolveTutor();
     _videoUrlController = TextEditingController(text: current.videoUrl);
   }
@@ -58,9 +66,52 @@ class _TutorProfileScreenState extends State<TutorProfileScreen> {
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         content: Text(
-          trimmed.isEmpty ? 'Video URL cleared' : 'Video URL updated',
+          trimmed.isEmpty ? 'Video URL deleted' : 'Video URL saved',
         ),
       ),
+    );
+  }
+
+  Future<void> _pasteVideoUrl() async {
+    final data = await Clipboard.getData(Clipboard.kTextPlain);
+    final pasted = data?.text?.trim() ?? '';
+    if (!mounted) return;
+    if (pasted.isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Clipboard is empty')),
+      );
+      return;
+    }
+    _videoUrlController.text = pasted;
+    _formKey.currentState?.validate();
+  }
+
+  void _deleteVideoUrl() {
+    _videoUrlController.clear();
+    widget.service?.updateTutorVideoUrl(widget.tutor.id, '');
+    _formKey.currentState?.validate();
+    FocusScope.of(context).unfocus();
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(content: Text('Video URL deleted')),
+    );
+  }
+
+  Future<void> _openVideoExternally() async {
+    final raw = _videoUrlController.text.trim();
+    if (FormValidators.parseValidHttpUri(raw) == null) {
+      _formKey.currentState?.validate();
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Enter a valid http:// or https:// video URL'),
+        ),
+      );
+      return;
+    }
+
+    final launched = await _urlLauncher.openExternalUrl(raw);
+    if (!mounted || launched) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(content: Text('Could not open video URL externally')),
     );
   }
 
@@ -212,7 +263,7 @@ class _TutorProfileScreenState extends State<TutorProfileScreen> {
           children: [
             const SectionHeader(
               title: 'Lesson Video URL',
-              subtitle: 'Edit or update the introductory video link',
+              subtitle: 'Edit, paste, delete, save, or open the video link',
             ),
             const SizedBox(height: 14),
             TextFormField(
@@ -225,10 +276,20 @@ class _TutorProfileScreenState extends State<TutorProfileScreen> {
                   Icons.ondemand_video_outlined,
                   color: colors.primary,
                 ),
-                suffixIcon: IconButton(
-                  tooltip: 'Clear video URL',
-                  onPressed: () => _videoUrlController.clear(),
-                  icon: const Icon(Icons.clear_rounded),
+                suffixIcon: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    IconButton(
+                      tooltip: 'Paste video URL',
+                      onPressed: _pasteVideoUrl,
+                      icon: const Icon(Icons.content_paste_rounded),
+                    ),
+                    IconButton(
+                      tooltip: 'Clear video URL',
+                      onPressed: () => _videoUrlController.clear(),
+                      icon: const Icon(Icons.clear_rounded),
+                    ),
+                  ],
                 ),
               ),
               validator: FormValidators.validateVideoUrl,
@@ -242,9 +303,37 @@ class _TutorProfileScreenState extends State<TutorProfileScreen> {
                 label: const Text('Save Video URL'),
               ),
             ),
-            const SizedBox(height: 6),
+            const SizedBox(height: 10),
+            ValueListenableBuilder<TextEditingValue>(
+              valueListenable: _videoUrlController,
+              builder: (context, value, child) {
+                final hasValidUrl =
+                    FormValidators.parseValidHttpUri(value.text) != null;
+                final hasAnyText = value.text.trim().isNotEmpty;
+                return Row(
+                  children: [
+                    Expanded(
+                      child: OutlinedButton.icon(
+                        onPressed: hasAnyText ? _deleteVideoUrl : null,
+                        icon: const Icon(Icons.delete_outline_rounded),
+                        label: const Text('Delete URL'),
+                      ),
+                    ),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: FilledButton.tonalIcon(
+                        onPressed: hasValidUrl ? _openVideoExternally : null,
+                        icon: const Icon(Icons.open_in_new_rounded),
+                        label: const Text('Open External'),
+                      ),
+                    ),
+                  ],
+                );
+              },
+            ),
+            const SizedBox(height: 8),
             Text(
-              'Changes sync with the Tutor Board profile.',
+              'Valid http:// or https:// links open in an external browser or video app.',
               style: theme.textTheme.bodySmall,
             ),
           ],
