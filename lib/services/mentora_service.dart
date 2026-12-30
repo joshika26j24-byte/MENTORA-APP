@@ -69,16 +69,33 @@ class MentoraService extends ChangeNotifier {
       _tutors.where((tutor) => tutor.videoUrl.trim().isNotEmpty).length;
 
   /// Returns tutors whose name or subject matches [query] (case-insensitive).
-  List<Tutor> searchTutors(String query) {
-    final normalized = query.trim().toLowerCase();
-    if (normalized.isEmpty) return tutors;
+  List<Tutor> searchTutors(String query) => filterTutors(query: query);
+
+  /// Filters tutors by optional [subject] and search [query] (case-insensitive).
+  List<Tutor> filterTutors({
+    String query = '',
+    String? subject,
+  }) {
+    final normalizedQuery = query.trim().toLowerCase();
+    final normalizedSubject = subject?.trim().toLowerCase();
+    final hasSubjectFilter =
+        normalizedSubject != null && normalizedSubject.isNotEmpty;
+
+    if (normalizedQuery.isEmpty && !hasSubjectFilter) {
+      return tutors;
+    }
 
     return List.unmodifiable(
-      _tutors.where(
-        (tutor) =>
-            tutor.name.toLowerCase().contains(normalized) ||
-            tutor.subject.toLowerCase().contains(normalized),
-      ),
+      _tutors.where((tutor) {
+        final matchesSubject =
+            !hasSubjectFilter ||
+            tutor.subject.trim().toLowerCase() == normalizedSubject;
+        final matchesQuery =
+            normalizedQuery.isEmpty ||
+            tutor.name.toLowerCase().contains(normalizedQuery) ||
+            tutor.subject.toLowerCase().contains(normalizedQuery);
+        return matchesSubject && matchesQuery;
+      }),
     );
   }
 
