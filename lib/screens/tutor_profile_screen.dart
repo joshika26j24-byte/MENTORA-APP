@@ -1,10 +1,12 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../models/tutor.dart';
+import '../routes/app_routes.dart';
 import '../services/mentora_service.dart';
 import '../utils/form_validators.dart';
 import '../widgets/mentora_card.dart';
 import '../widgets/section_header.dart';
+import 'edit_tutor_screen.dart';
 
 /// Detailed profile screen displaying tutor info, subject, description, and an editable video URL.
 class TutorProfileScreen extends StatefulWidget {
@@ -59,6 +61,19 @@ class _TutorProfileScreenState extends State<TutorProfileScreen> {
         ),
       ),
     );
+  }
+
+  Future<void> _openEditScreen(Tutor currentTutor) async {
+    await Navigator.of(context).push(
+      AppRoutes.smoothRoute<Tutor>(
+        EditTutorScreen(tutor: currentTutor, service: widget.service),
+      ),
+    );
+    if (!mounted) return;
+    final latest = _resolveTutor();
+    if (_videoUrlController.text != latest.videoUrl) {
+      _videoUrlController.text = latest.videoUrl;
+    }
   }
 
   Widget _buildHeaderCard(BuildContext context, Tutor tutor) {
@@ -237,19 +252,32 @@ class _TutorProfileScreenState extends State<TutorProfileScreen> {
     );
   }
 
+  Widget _buildScaffold(BuildContext context, Tutor tutor) {
+    return Scaffold(
+      appBar: AppBar(
+        title: const Text('Tutor Profile'),
+        actions: [
+          IconButton(
+            tooltip: 'Edit Tutor',
+            onPressed: () => _openEditScreen(tutor),
+            icon: const Icon(Icons.edit_outlined),
+          ),
+        ],
+      ),
+      body: _buildProfileBody(context, tutor),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final service = widget.service;
+    if (service == null) {
+      return _buildScaffold(context, widget.tutor);
+    }
 
-    return Scaffold(
-      appBar: AppBar(title: const Text('Tutor Profile')),
-      body: service == null
-          ? _buildProfileBody(context, widget.tutor)
-          : ListenableBuilder(
-              listenable: service,
-              builder: (context, child) =>
-                  _buildProfileBody(context, _resolveTutor()),
-            ),
+    return ListenableBuilder(
+      listenable: service,
+      builder: (context, child) => _buildScaffold(context, _resolveTutor()),
     );
   }
 }

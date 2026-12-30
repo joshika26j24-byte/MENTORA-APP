@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:mentora/app.dart';
 import 'package:mentora/routes/app_routes.dart';
 import 'package:mentora/screens/add_tutor_screen.dart';
+import 'package:mentora/screens/edit_tutor_screen.dart';
 import 'package:mentora/screens/home_screen.dart';
 import 'package:mentora/screens/main_shell.dart';
 import 'package:mentora/screens/my_records_screen.dart';
@@ -281,5 +282,71 @@ void main() {
     );
     await tester.pumpAndSettle();
     expect(find.text('5'), findsWidgets);
+  });
+
+  testWidgets('EditTutorScreen updates tutor details and video URL', (
+    WidgetTester tester,
+  ) async {
+    final service = MentoraService();
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: AppTheme.light,
+        home: MainShell(
+          initialTab: AppTab.tutorBoard,
+          service: service,
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Dr. Ananya Rao'));
+    await tester.pumpAndSettle();
+    expect(find.byType(TutorProfileScreen), findsOneWidget);
+
+    await tester.tap(find.byTooltip('Edit Tutor'));
+    await tester.pumpAndSettle();
+    expect(find.byType(EditTutorScreen), findsOneWidget);
+
+    await tester.enterText(
+      find.widgetWithText(TextFormField, 'Tutor Name'),
+      'Dr. Ananya Rao PhD',
+    );
+    await tester.enterText(
+      find.widgetWithText(TextFormField, 'Subject'),
+      'Applied Mathematics',
+    );
+    await tester.enterText(
+      find.widgetWithText(TextFormField, 'Description'),
+      'Updated applied calculus and linear systems mentoring.',
+    );
+    await tester.enterText(
+      find.widgetWithText(TextFormField, 'Video URL'),
+      'https://youtu.be/ananya-updated',
+    );
+
+    final editScrollable = find
+        .descendant(
+          of: find.byType(EditTutorScreen),
+          matching: find.byType(Scrollable),
+        )
+        .first;
+    final saveChanges = find.text('Save Changes');
+    await tester.scrollUntilVisible(
+      saveChanges,
+      200,
+      scrollable: editScrollable,
+    );
+    await tester.ensureVisible(saveChanges);
+    await tester.pumpAndSettle();
+    await tester.tap(saveChanges);
+    await tester.pumpAndSettle();
+
+    expect(find.byType(TutorProfileScreen), findsOneWidget);
+    expect(find.text('Dr. Ananya Rao PhD'), findsOneWidget);
+    expect(find.text('Applied Mathematics'), findsWidgets);
+    expect(
+      service.findTutorById('tutor-1')?.videoUrl,
+      'https://youtu.be/ananya-updated',
+    );
   });
 }
