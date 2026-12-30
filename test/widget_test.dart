@@ -349,4 +349,51 @@ void main() {
       'https://youtu.be/ananya-updated',
     );
   });
+
+  testWidgets('Delete tutor shows confirmation dialog and handles cancel/confirm', (
+    WidgetTester tester,
+  ) async {
+    final service = MentoraService();
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: AppTheme.light,
+        home: MainShell(
+          initialTab: AppTab.tutorBoard,
+          service: service,
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byTooltip('Delete Dr. Ananya Rao'));
+    await tester.pumpAndSettle();
+    expect(find.text('Delete Tutor?'), findsOneWidget);
+
+    await tester.tap(find.text('Cancel'));
+    await tester.pumpAndSettle();
+    expect(service.totalTutors, 4);
+    expect(find.text('Dr. Ananya Rao'), findsOneWidget);
+
+    await tester.tap(find.byTooltip('Delete Dr. Ananya Rao'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Delete'));
+    await tester.pumpAndSettle();
+
+    expect(service.totalTutors, 3);
+    expect(find.text('Dr. Ananya Rao'), findsNothing);
+
+    await tester.tap(find.text('Prof. Vikram Menon'));
+    await tester.pumpAndSettle();
+    expect(find.byType(TutorProfileScreen), findsOneWidget);
+
+    await tester.tap(find.byTooltip('Delete Tutor'));
+    await tester.pumpAndSettle();
+    expect(find.text('Delete Tutor?'), findsOneWidget);
+    await tester.tap(find.text('Delete'));
+    await tester.pumpAndSettle();
+
+    expect(find.byType(TutorBoardScreen), findsOneWidget);
+    expect(service.totalTutors, 2);
+    expect(find.text('Prof. Vikram Menon'), findsNothing);
+  });
 }

@@ -10,6 +10,7 @@ class TutorProfileCard extends StatelessWidget {
     super.key,
     required this.tutor,
     this.onTap,
+    this.onDelete,
   });
 
   /// Tutor data rendered by this card.
@@ -17,6 +18,9 @@ class TutorProfileCard extends StatelessWidget {
 
   /// Callback invoked when the card is tapped.
   final VoidCallback? onTap;
+
+  /// Optional callback invoked when the card's delete button is pressed.
+  final VoidCallback? onDelete;
 
   @override
   Widget build(BuildContext context) {
@@ -86,6 +90,15 @@ class TutorProfileCard extends StatelessWidget {
                   ],
                 ),
               ),
+              if (onDelete != null)
+                IconButton(
+                  tooltip: 'Delete ${tutor.name}',
+                  onPressed: onDelete,
+                  icon: Icon(
+                    Icons.delete_outline_rounded,
+                    color: colors.error,
+                  ),
+                ),
               Icon(
                 Icons.chevron_right_rounded,
                 color: colors.onSurfaceVariant,

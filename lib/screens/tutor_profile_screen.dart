@@ -4,6 +4,7 @@ import '../models/tutor.dart';
 import '../routes/app_routes.dart';
 import '../services/mentora_service.dart';
 import '../utils/form_validators.dart';
+import '../widgets/delete_tutor_dialog.dart';
 import '../widgets/mentora_card.dart';
 import '../widgets/section_header.dart';
 import 'edit_tutor_screen.dart';
@@ -74,6 +75,19 @@ class _TutorProfileScreenState extends State<TutorProfileScreen> {
     if (_videoUrlController.text != latest.videoUrl) {
       _videoUrlController.text = latest.videoUrl;
     }
+  }
+
+  Future<void> _confirmDelete(Tutor tutor) async {
+    final confirmed = await showDeleteTutorDialog(
+      context,
+      tutorName: tutor.name,
+    );
+    if (!confirmed || !mounted) return;
+    widget.service?.deleteTutor(tutor.id);
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text('${tutor.name} deleted')),
+    );
+    Navigator.of(context).pop();
   }
 
   Widget _buildHeaderCard(BuildContext context, Tutor tutor) {
@@ -253,6 +267,8 @@ class _TutorProfileScreenState extends State<TutorProfileScreen> {
   }
 
   Widget _buildScaffold(BuildContext context, Tutor tutor) {
+    final colors = Theme.of(context).colorScheme;
+
     return Scaffold(
       appBar: AppBar(
         title: const Text('Tutor Profile'),
@@ -262,6 +278,15 @@ class _TutorProfileScreenState extends State<TutorProfileScreen> {
             onPressed: () => _openEditScreen(tutor),
             icon: const Icon(Icons.edit_outlined),
           ),
+          if (widget.service != null)
+            IconButton(
+              tooltip: 'Delete Tutor',
+              onPressed: () => _confirmDelete(tutor),
+              icon: Icon(
+                Icons.delete_outline_rounded,
+                color: colors.error,
+              ),
+            ),
         ],
       ),
       body: _buildProfileBody(context, tutor),

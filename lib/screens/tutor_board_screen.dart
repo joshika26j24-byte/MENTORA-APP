@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../models/tutor.dart';
 import '../routes/app_routes.dart';
 import '../services/mentora_service.dart';
+import '../widgets/delete_tutor_dialog.dart';
 import '../widgets/empty_state_view.dart';
 import '../widgets/section_header.dart';
 import '../widgets/tutor_profile_card.dart';
@@ -22,6 +23,18 @@ class TutorBoardScreen extends StatelessWidget {
 
   /// Optional callback to navigate to the Add Tutor screen when empty.
   final VoidCallback? onAddTutor;
+
+  Future<void> _confirmDelete(BuildContext context, Tutor tutor) async {
+    final confirmed = await showDeleteTutorDialog(
+      context,
+      tutorName: tutor.name,
+    );
+    if (!confirmed || !context.mounted) return;
+    service?.deleteTutor(tutor.id);
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text('${tutor.name} deleted')),
+    );
+  }
 
   Widget _buildBoard(List<Tutor> tutors) {
     if (tutors.isEmpty) {
@@ -68,6 +81,7 @@ class TutorBoardScreen extends StatelessWidget {
               TutorProfileScreen(tutor: tutor, service: service),
             ),
           ),
+          onDelete: service != null ? () => _confirmDelete(context, tutor) : null,
         );
       },
     );
