@@ -16,17 +16,24 @@ abstract final class FormValidators {
     return null;
   }
 
+  /// Parses [value] as an HTTP/HTTPS [Uri] if valid, or returns `null`.
+  static Uri? parseValidHttpUri(String? value) {
+    final trimmed = value?.trim() ?? '';
+    if (trimmed.isEmpty) return null;
+
+    final uri = Uri.tryParse(trimmed);
+    if (uri == null || !uri.hasAuthority) return null;
+    if (uri.scheme != 'http' && uri.scheme != 'https') return null;
+    if (uri.host.isEmpty) return null;
+    return uri;
+  }
+
   /// Validates an optional or editable HTTP/HTTPS video URL.
   static String? validateVideoUrl(String? value) {
     final trimmed = value?.trim() ?? '';
     if (trimmed.isEmpty) return null;
 
-    final uri = Uri.tryParse(trimmed);
-    final isValidHttp =
-        uri != null &&
-        (uri.scheme == 'http' || uri.scheme == 'https') &&
-        uri.host.isNotEmpty;
-    if (!isValidHttp) {
+    if (parseValidHttpUri(trimmed) == null) {
       return 'Enter a valid http:// or https:// video URL';
     }
     return null;
