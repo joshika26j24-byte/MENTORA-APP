@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'routes/app_routes.dart';
 import 'screens/main_shell.dart';
+import 'screens/splash_screen.dart';
 import 'theme/app_theme.dart';
 
 /// Root widget for the Mentora application.
@@ -17,7 +18,7 @@ class MentoraApp extends StatelessWidget {
       theme: AppTheme.light,
       darkTheme: AppTheme.dark,
       themeMode: ThemeMode.system,
-      home: const MainShell(),
+      home: const SplashScreen(),
       onGenerateRoute: (settings) {
         final tab = AppRoutes.tabFromRoute(settings.name);
         return AppRoutes.smoothRoute<void>(
