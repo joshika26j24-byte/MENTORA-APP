@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:mentora/app.dart';
+import 'package:mentora/models/learning_record.dart';
 import 'package:mentora/models/tutor.dart';
 import 'package:mentora/routes/app_routes.dart';
 import 'package:mentora/screens/add_tutor_screen.dart';
@@ -18,7 +19,9 @@ import 'package:mentora/services/external_url_launcher.dart';
 import 'package:mentora/services/mentora_service.dart';
 import 'package:mentora/theme/app_colors.dart';
 import 'package:mentora/theme/app_theme.dart';
+import 'package:mentora/widgets/learning_record_card.dart';
 import 'package:mentora/widgets/mentora_logo.dart';
+import 'package:mentora/widgets/saved_selection_card.dart';
 import 'package:mentora/widgets/subject_filter_bar.dart';
 import 'package:mentora/widgets/tutor_profile_card.dart';
 import 'package:mentora/widgets/tutor_summary_card.dart';
@@ -767,5 +770,49 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(service.isTutorSelected('tutor-1'), isFalse);
+  });
+
+  testWidgets('MyRecordsScreen displays saved tutor selections and learning records', (
+    WidgetTester tester,
+  ) async {
+    SharedPreferences.setMockInitialValues({});
+    final service = await MentoraService.create();
+    service.saveTutorSelection(
+      service.findTutorById('tutor-1')!,
+      decisionNote: 'Clear calculus explanation',
+    );
+    service.addRecord(
+      LearningRecord(
+        id: 'rec-1',
+        type: RecordType.learning,
+        title: 'Limits & Derivatives Session',
+        tutorName: 'Dr. Ananya Rao',
+        subject: 'Mathematics',
+        sessionDate: DateTime(2026, 12, 30),
+        durationMinutes: 45,
+        notes: 'Reviewed chain rule practice problems.',
+      ),
+    );
+
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: AppTheme.light,
+        home: MainShell(
+          initialTab: AppTab.myRecords,
+          service: service,
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('1 saved selections • 1 records'), findsOneWidget);
+    expect(find.byType(SavedSelectionCard), findsOneWidget);
+    expect(find.text('Clear calculus explanation'), findsOneWidget);
+
+    final recordCard = find.byType(LearningRecordCard);
+    await tester.scrollUntilVisible(recordCard, 200);
+    await tester.ensureVisible(recordCard);
+    expect(recordCard, findsOneWidget);
+    expect(find.text('Limits & Derivatives Session'), findsOneWidget);
   });
 }

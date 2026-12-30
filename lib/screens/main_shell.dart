@@ -57,7 +57,10 @@ class _MainShellState extends State<MainShell> {
           service: _service,
           onTutorAdded: () => _selectTab(AppTab.tutorBoard),
         ),
-      AppTab.myRecords => const MyRecordsScreen(),
+      AppTab.myRecords => MyRecordsScreen(
+          service: _service,
+          onBrowseTutors: () => _selectTab(AppTab.tutorBoard),
+        ),
     };
     return KeyedSubtree(
       key: ValueKey<AppTab>(_currentTab),
