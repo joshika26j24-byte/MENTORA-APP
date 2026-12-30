@@ -1,8 +1,10 @@
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:mentora/app.dart';
+import 'package:mentora/models/tutor.dart';
 import 'package:mentora/routes/app_routes.dart';
 import 'package:mentora/screens/add_tutor_screen.dart';
 import 'package:mentora/screens/edit_tutor_screen.dart';
@@ -608,5 +610,40 @@ void main() {
     );
     await tester.pumpAndSettle();
     expect(find.text('4 mentors available across subjects'), findsOneWidget);
+  });
+
+  test('Local persistence retains added, edited, and deleted tutors across restart', () async {
+    SharedPreferences.setMockInitialValues({});
+
+    final firstSession = await MentoraService.create();
+    expect(firstSession.totalTutors, 4);
+
+    firstSession.addTutor(
+      const Tutor(
+        id: 'tutor-persisted',
+        name: 'Kiran Patel',
+        subject: 'Biology',
+        description: 'Cell biology and genetics preparation.',
+        videoUrl: 'https://youtu.be/kiran-biology',
+      ),
+    );
+    firstSession.updateTutorVideoUrl(
+      'tutor-4',
+      'https://youtu.be/daniel-persisted',
+    );
+    firstSession.deleteTutor('tutor-2');
+    await Future<void>.delayed(Duration.zero);
+
+    final restartedSession = await MentoraService.create();
+    expect(restartedSession.totalTutors, 4);
+    expect(restartedSession.findTutorById('tutor-2'), isNull);
+    expect(
+      restartedSession.findTutorById('tutor-persisted')?.name,
+      'Kiran Patel',
+    );
+    expect(
+      restartedSession.findTutorById('tutor-4')?.videoUrl,
+      'https://youtu.be/daniel-persisted',
+    );
   });
 }

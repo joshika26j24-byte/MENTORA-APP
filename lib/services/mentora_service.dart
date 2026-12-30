@@ -1,13 +1,26 @@
+import 'dart:async';
+
 import 'package:material_ui/material_ui.dart';
 
 import '../models/learning_record.dart';
 import '../models/tutor.dart';
+import 'mentora_storage.dart';
 
 /// Manages tutor profiles and learner records for the application.
 class MentoraService extends ChangeNotifier {
   /// Creates a [MentoraService], seeded with starter tutors unless [initialTutors] is provided.
-  MentoraService({List<Tutor>? initialTutors})
-      : _tutors = List<Tutor>.from(initialTutors ?? _defaultTutors);
+  MentoraService({
+    List<Tutor>? initialTutors,
+    this.storage,
+  }) : _tutors = List<Tutor>.from(initialTutors ?? _defaultTutors);
+
+  /// Creates a [MentoraService] loaded from local [MentoraStorage].
+  static Future<MentoraService> create({MentoraStorage? storage}) async {
+    final activeStorage = storage ?? await MentoraStorage.create();
+    final service = MentoraService(storage: activeStorage);
+    await service.loadFromStorage();
+    return service;
+  }
 
   static const List<Tutor> _defaultTutors = [
     Tutor(
@@ -48,8 +61,31 @@ class MentoraService extends ChangeNotifier {
     ),
   ];
 
+  /// Optional persistent storage backend.
+  final MentoraStorage? storage;
   final List<Tutor> _tutors;
   final List<LearningRecord> _records = [];
+
+  /// Loads persisted tutors from storage, seeding defaults on first launch.
+  Future<void> loadFromStorage() async {
+    final activeStorage = storage;
+    if (activeStorage == null) return;
+
+    if (activeStorage.hasSavedTutors) {
+      _tutors
+        ..clear()
+        ..addAll(activeStorage.loadTutors());
+    } else {
+      await activeStorage.saveTutors(_tutors);
+    }
+    notifyListeners();
+  }
+
+  void _persistTutors() {
+    final activeStorage = storage;
+    if (activeStorage == null) return;
+    unawaited(activeStorage.saveTutors(_tutors));
+  }
 
   /// Unmodifiable list of registered tutors.
   List<Tutor> get tutors => List.unmodifiable(_tutors);
@@ -107,34 +143,38 @@ class MentoraService extends ChangeNotifier {
     return null;
   }
 
-  /// Adds a [tutor] and notifies active listeners.
+  /// Adds a [tutor], persists locally, and notifies active listeners.
   void addTutor(Tutor tutor) {
     _tutors.add(tutor);
+    _persistTutors();
     notifyListeners();
   }
 
-  /// Replaces an existing tutor matching [updatedTutor.id] and notifies listeners.
+  /// Replaces an existing tutor matching [updatedTutor.id], persists, and notifies listeners.
   void updateTutor(Tutor updatedTutor) {
     final index = _tutors.indexWhere((tutor) => tutor.id == updatedTutor.id);
     if (index == -1) return;
     _tutors[index] = updatedTutor;
+    _persistTutors();
     notifyListeners();
   }
 
-  /// Updates the video URL for the tutor matching [tutorId] and notifies listeners.
+  /// Updates the video URL for the tutor matching [tutorId], persists, and notifies listeners.
   void updateTutorVideoUrl(String tutorId, String videoUrl) {
     final index = _tutors.indexWhere((tutor) => tutor.id == tutorId);
     if (index == -1) return;
     _tutors[index] = _tutors[index].copyWith(videoUrl: videoUrl.trim());
+    _persistTutors();
     notifyListeners();
   }
 
-  /// Removes the tutor matching [tutorId] and returns `true` if removed.
+  /// Removes the tutor matching [tutorId], persists, and returns `true` if removed.
   bool deleteTutor(String tutorId) {
     final initialLength = _tutors.length;
     _tutors.removeWhere((tutor) => tutor.id == tutorId);
     final removed = _tutors.length != initialLength;
     if (removed) {
+      _persistTutors();
       notifyListeners();
     }
     return removed;

@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:material_ui/material_ui.dart';
 
 import '../routes/app_routes.dart';
+import '../services/mentora_service.dart';
 import '../widgets/mentora_logo.dart';
 import 'main_shell.dart';
 
@@ -12,11 +13,15 @@ class SplashScreen extends StatefulWidget {
   const SplashScreen({
     super.key,
     this.delay = const Duration(milliseconds: 1400),
+    this.service,
     this.nextPageBuilder,
   });
 
   /// Duration before smoothly transitioning to the main shell.
   final Duration delay;
+
+  /// Optional shared service forwarded into [MainShell].
+  final MentoraService? service;
 
   /// Optional custom destination builder, primarily for testing.
   final WidgetBuilder? nextPageBuilder;
@@ -56,7 +61,9 @@ class _SplashScreenState extends State<SplashScreen>
 
   void _navigateNext() {
     if (!mounted) return;
-    final destination = widget.nextPageBuilder?.call(context) ?? const MainShell();
+    final destination =
+        widget.nextPageBuilder?.call(context) ??
+        MainShell(service: widget.service);
     Navigator.of(context).pushReplacement(
       AppRoutes.smoothRoute<void>(destination),
     );
